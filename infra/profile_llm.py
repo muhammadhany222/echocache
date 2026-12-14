@@ -15,7 +15,7 @@ from common.llm_client import ask_llm, api_equivalent_cost
 
 
 def qqp_prompts(n, seed):
-    ds = load_dataset("glue", "qqp", split="train")
+    ds = load_dataset("nyu-mll/glue", "qqp", split="train")
     rng = random.Random(seed)
     idx = rng.sample(range(len(ds)), n * 3)
     seen, out = set(), []
