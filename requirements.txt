@@ -1,0 +1,18 @@
+# torch CPU: pip install torch --index-url https://download.pytorch.org/whl/cpu
+sentence-transformers
+faiss-cpu
+pandas
+pyarrow
+numpy
+scikit-learn
+azure-storage-blob
+python-dotenv
+openai
+fastapi
+uvicorn
+streamlit
+matplotlib
+datasets
+huggingface_hub
+tqdm
+httpx

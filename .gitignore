@@ -1,0 +1,11 @@
+.env
+__pycache__/
+*.pyc
+.venv/
+venv/
+*.npy
+*.parquet
+*.csv.gz
+/data/raw/
+/data/processed/
+.ipynb_checkpoints/
