@@ -14,11 +14,11 @@ class LLMResult:
 _client = OpenAI(base_url=config.LLM_BASE_URL, api_key="ollama")
 
 def ask_llm(prompt: str, max_tokens: int = config.LLM_MAX_TOKENS,
-            system: str | None = None) -> LLMResult:
+            system: str | None = None, model: str | None = None) -> LLMResult:
     messages = ([{"role": "system", "content": system}] if system else []) + \
                [{"role": "user", "content": prompt}]
     t0 = time.perf_counter()
-    r = _client.chat.completions.create(model=config.LLM_MODEL, messages=messages,
+    r = _client.chat.completions.create(model=model or config.LLM_MODEL, messages=messages,
                                         max_tokens=max_tokens, temperature=config.LLM_TEMPERATURE)
     latency = (time.perf_counter() - t0) * 1000
     u = r.usage
