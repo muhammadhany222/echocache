@@ -1,0 +1,21 @@
+{
+  "model": "qwen2.5:1.5b",
+  "vm_size": "Standard_D4s_v5",
+  "region": "swedencentral",
+  "host": "vm-echocache",
+  "seed": 42,
+  "n": 300,
+  "wall_seconds": 2102.9,
+  "by_source": {
+    "qqp": {
+      "n": 300,
+      "latency_ms_mean": 7009.8,
+      "latency_ms_p50": 8377.3,
+      "latency_ms_p95": 8537.8,
+      "prompt_tokens_mean": 42.5,
+      "completion_tokens_mean": 106.1,
+      "api_cost_usd_per_call_mean": 7.001199999999999e-05,
+      "vm_cost_usd_per_call_mean": 0.0003894325925925926
+    }
+  }
+}

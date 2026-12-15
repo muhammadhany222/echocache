@@ -1,0 +1,301 @@
+i,source,prompt,prompt_tokens,completion_tokens,latency_ms,api_cost_usd
+0,qqp,How do I crack JEE in a month?,39,128,8410.7,8.264999999999999e-05
+1,qqp,Who are the greatest people in the world?,38,128,8390.3,8.25e-05
+2,qqp,What is inside a Camel Crush cigarette?,37,13,997.5,1.335e-05
+3,qqp,How can I be patient while saving for a MacBook?,40,128,8397.3,8.28e-05
+4,qqp,Has Ancient Persia been scientifically tested?,37,128,8391.4,8.235e-05
+5,qqp,Why do Indian relatives force young people (20+ age) to marry as soon as possible?,49,128,8490.2,8.414999999999999e-05
+6,qqp,Can Udacity students get jobs irrespective of their college major and college itself?,44,128,8458.7,8.34e-05
+7,qqp,What is the step by step procedure to upload an image in your answer on Quora?,47,128,8450.5,8.384999999999999e-05
+8,qqp,How can I get good marks on my exam?,39,128,8403.8,8.264999999999999e-05
+9,qqp,I have been with my partner for 8 years Last year we broke up for a bit and I got with someone else and ended up marrying them. Now I want my ex back?,66,128,8638.7,8.67e-05
+10,qqp,How can I calculate the speed of light?,38,128,8396.1,8.25e-05
+11,qqp,Which exam should I prefer for doing MS in Canada GRE or IELTS?,45,128,8422.4,8.355e-05
+12,qqp,What were the costliest questions ever asked?,38,128,8393.1,8.25e-05
+13,qqp,Do Diet Coke and Coke Zero really have zero calories?,40,99,6472.1,6.54e-05
+14,qqp,I want to buy a bike pulsar 150 or unicorn…which one good suggest me?,50,128,8484.3,8.43e-05
+15,qqp,How can you invest other people's money legally?,39,62,4167.1,4.3049999999999996e-05
+16,qqp,Why do Quorans ask simple factual questions that can be answered with a single search on Google?,49,98,6527.3,6.615e-05
+17,qqp,What happens if you miss GCSE results day?,39,128,8429.5,8.264999999999999e-05
+18,qqp,What was one of your life changing experiences?,38,73,4849.7,4.95e-05
+19,qqp,How can carrots make you orange?,36,56,3715.8,3.9e-05
+20,qqp,What kind of website would you build?,37,128,8357.5,8.235e-05
+21,qqp,When will India be a developed country?,37,62,4122.4,4.2749999999999996e-05
+22,qqp,How do I study properly?,35,128,8356.7,8.205e-05
+23,qqp,What is the best keylogger to use?,38,67,4476.4,4.59e-05
+24,qqp,What is the best joke you can come up with?,40,15,1100.2,1.5e-05
+25,qqp,What happened to the Nazis after WWII ended?,38,107,7009.5,6.99e-05
+26,qqp,"If you live in Finland, what Amazon site do you shop at?",43,36,2509.1,2.8049999999999997e-05
+27,qqp,Will HTC desire 828 dual sim get marshmallow update?,43,128,8404.3,8.325e-05
+28,qqp,Why didn't battleships in WW2 use black smoke screens as means to fool aircraft?,47,128,8471.0,8.384999999999999e-05
+29,qqp,Are people leaving America because of Trump’s win?,39,128,8425.8,8.264999999999999e-05
+30,qqp,"Would you vote for Trump or Sanders, and why?",40,128,8330.0,8.28e-05
+31,qqp,Is Purdue good for Tourism?,35,128,8346.7,8.205e-05
+32,qqp,How does gameloft make games?,37,128,8391.3,8.235e-05
+33,qqp,"What happens when rahu in Virgo 1th and ketu& jupiter in pisces in 7th, capricorn moon 5th taurus venus 9th,Mars in Gemini 10th Saturn in taurus 9th?",84,128,8878.2,8.939999999999999e-05
+34,qqp,How and where can I buy Made Easy handwritten notes for the electrical GATE?,45,13,1052.9,1.4550000000000001e-05
+35,qqp,Is Trump really all that bad?,36,128,8358.0,8.22e-05
+36,qqp,How do you improve the quality of answers on Quora?,41,128,8365.8,8.295e-05
+37,qqp,Any experience with green light laser prostate surgery?,38,13,1018.1,1.35e-05
+38,qqp,Is there any financial benefit for someone whose uploaded video on YouTube was viewed by a high number of users?,50,128,8513.8,8.43e-05
+39,qqp,"If the harry potter was made into a Bollywood series, what could have been the ideal cast?",50,128,8470.0,8.43e-05
+40,qqp,Which is the safest city in India for women? What are the things that they are doing right which New Delhi is doing wrong?,55,32,2408.0,2.745e-05
+41,qqp,How is Boston University's econophysics?,38,128,8416.4,8.25e-05
+42,qqp,How electronic configuration is being done?,36,128,8365.3,8.22e-05
+43,qqp,Why is Thumbtack better than Redbeacon? Does any of them have a sales team?,49,128,8510.6,8.414999999999999e-05
+44,qqp,"What is the right time to do a pregnancy test, and why?",43,128,8343.3,8.325e-05
+45,qqp,How should you introduce yourself in an interview?,38,128,8399.7,8.25e-05
+46,qqp,How much is a bazillion?,36,79,5230.2,5.2799999999999996e-05
+47,qqp,How do I start up a new cafe?,38,128,8384.7,8.25e-05
+48,qqp,"How do I invest $40,000?",41,128,8386.8,8.295e-05
+49,qqp,How does a free app make money from a subscriber?,40,128,8418.0,8.28e-05
+50,qqp,Should I have the right to end my own life?,40,128,8346.1,8.28e-05
+51,qqp,Was Gandhi really that good?,35,92,6035.3,6.045e-05
+52,qqp,What is line voltage and phase voltage?,37,128,8381.8,8.235e-05
+53,qqp,What are some animals that live in deserts?,39,128,8397.4,8.264999999999999e-05
+54,qqp,What is the difference between constitutional review and judicial review?,40,128,8418.6,8.28e-05
+55,qqp,What are the most notable accomplishments that Barack Obama has achieved during his presidency?,44,128,8420.2,8.34e-05
+56,qqp,What TV shows should I start watching next?,38,128,8380.6,8.25e-05
+57,qqp,Is it stealing if you're stealing from a thief?,40,61,4042.9,4.26e-05
+58,qqp,What's the difference between zoo Phil I a and bestiality?,43,63,4235.9,4.425e-05
+59,qqp,What are some tips on making it through the job interview process at RSP Permian?,47,13,1069.1,1.485e-05
+60,qqp,Is Emile Durkheim's theory relevant in contemporary times?,42,128,8429.2,8.31e-05
+61,qqp,Is pathological lying hereditary?,35,96,6276.2,6.285e-05
+62,qqp,What are things that Indians happy?,36,78,5135.0,5.2199999999999995e-05
+63,qqp,Is praying for death of oneself to Allah forbidden in Islam?,41,128,8371.3,8.295e-05
+64,qqp,Why did Trump win?,34,52,3457.2,3.6299999999999995e-05
+65,qqp,Is Avenged Sevenfold's new album progressive?,40,112,7311.7,7.32e-05
+66,qqp,What are the best ways to keep in touch with friends?,41,128,8388.4,8.295e-05
+67,qqp,"Who would win, the whole of Star Wars or the whole of Star Trek?",45,128,8455.3,8.355e-05
+68,qqp,Why do Indian Muslims hate Modi?,36,32,2198.9,2.4599999999999998e-05
+69,qqp,What would be the first thing you would do if you were made the president of USA?,47,128,8481.9,8.384999999999999e-05
+70,qqp,What birth order are the Kardashians?,37,93,6091.6,6.135e-05
+71,qqp,What's it like to study A-levels at home?,41,128,8342.7,8.295e-05
+72,qqp,What is the advantage of body-on-frame construction vs. unibody?,44,128,8445.3,8.34e-05
+73,qqp,What would be a good way to promote a small hotel?,41,128,8375.0,8.295e-05
+74,qqp,"Need complete information about Apache Spark RDD, how it gets partitions, memory for it,any default size is there and all?",54,128,8553.2,8.489999999999999e-05
+75,qqp,What are some of the best Disney Movies for a family?,41,128,8399.6,8.295e-05
+76,qqp,Which is the best way to learn coding?,38,128,8384.6,8.25e-05
+77,qqp,How do I add money in Paytm wallet? Is Paytm safe?,44,128,8478.4,8.34e-05
+78,qqp,"How much or what is the percentage of DEHP ethylhexyl phthalate allowed for leather (patent fabric, PVC fabric and vinyl fabric) in the United States?",65,128,8676.3,8.655e-05
+79,qqp,What will be the impact on Indian people if the GST bill gets passed?,44,128,8451.1,8.34e-05
+80,qqp,English language in indiamp3?,37,98,6464.2,6.434999999999999e-05
+81,qqp,"What is the Sahara, and how do the average temperatures there compare to the ones in the Atacama Desert?",52,128,8536.8,8.46e-05
+82,qqp,What topics should I follow on Quora? Why?,40,128,8424.0,8.28e-05
+83,qqp,What are the safety precautions on handling shotguns proposed by the NRA in the entire U.S. including it’s territories and possessions? 2,57,128,8499.4,8.535e-05
+84,qqp,"Which will help me more, doing the ib diploma or preparing for iit jee?",47,128,8477.6,8.384999999999999e-05
+85,qqp,Why is Snapchat worth over $20 billion?,39,82,5431.6,5.5049999999999996e-05
+86,qqp,What is good food for weight gain?,37,128,8395.1,8.235e-05
+87,qqp,I would like to hire a girl escort for a night of sex. Where can I get one?,49,13,1101.8,1.5149999999999999e-05
+88,qqp,What's the happiest moment you've ever experienced?,39,32,2251.1,2.5049999999999996e-05
+89,qqp,"What are the differences between: U, M, QM, MQ, and HQ processors of Intel?",50,128,8495.9,8.43e-05
+90,qqp,Who do you think will win the 2016 presidential election?,44,84,5594.2,5.7e-05
+91,qqp,What is a poll tax?,35,93,6113.5,6.104999999999999e-05
+92,qqp,How do high-end retail salespeople know whether a customer is serious?,43,128,8437.9,8.325e-05
+93,qqp,When did nose piercings become popular?,38,94,6187.9,6.21e-05
+94,qqp,How much was Rajnikanth paid for Kabali movie?,41,105,6913.8,6.915e-05
+95,qqp,How was the 1st ruler made?,38,128,8359.6,8.25e-05
+96,qqp,What are the three daily practices to stay young?,39,128,8415.1,8.264999999999999e-05
+97,qqp,What are the good sides and the bad sides of GST (goods and services tax)?,46,128,8434.2,8.37e-05
+98,qqp,What is the origin of the pantomime? Does it have a history in other countries besides the UK?,51,128,8537.5,8.445e-05
+99,qqp,How do I cut off from a friend without hurting him?,41,108,7108.2,7.095e-05
+100,qqp,Why is Poison Reverse necessary?,35,128,8367.9,8.205e-05
+101,qqp,Can you suggest some recent topics for M tech project in structural engineering?,43,128,8425.8,8.325e-05
+102,qqp,"What are some good python open source projects, and how do you get involved with them?",47,128,8469.9,8.384999999999999e-05
+103,qqp,Where can I found best technology for envelope printing in Sydney?,41,128,8385.6,8.295e-05
+104,qqp,When is the best time to travel Singapore?,38,128,8408.0,8.25e-05
+105,qqp,I am not able to solve this physics questions can anyone please help?,43,32,2230.3,2.565e-05
+106,qqp,What are the most efficient ways to master C++?,40,128,8330.9,8.28e-05
+107,qqp,What are examples of social forces in society?,38,128,8364.0,8.25e-05
+108,qqp,What is the difference between community reserves and conservation reserves?,40,128,8398.4,8.28e-05
+109,qqp,Which are the most profitable business in Kolkata?,38,128,8412.8,8.25e-05
+110,qqp,How can I have long and heavy hair?,38,128,8396.0,8.25e-05
+111,qqp,Should President Obama Pardon Hillary Clinton Before the Election?,40,54,3596.7,3.84e-05
+112,qqp,What are some mind-blowing Car tools that exist that most people don't know about?,48,128,8478.5,8.4e-05
+113,qqp,Why are black women so vocally angry and loud compared to women of other race?,46,13,1071.3,1.47e-05
+114,qqp,What can we learn in ten minutes?,37,128,8375.6,8.235e-05
+115,qqp,Why is Kim Kardashian famous for being famous?,38,63,4182.0,4.35e-05
+116,qqp,What is the best social networking software?,37,128,8376.9,8.235e-05
+117,qqp,Why do we always wake up in the 'climax' of a dream?,45,87,5795.2,5.8949999999999996e-05
+118,qqp,What is the best laptop I could buy under 20k?,43,128,8432.0,8.325e-05
+119,qqp,"What are the best features the online SEO tools like WebCEO, SEOmoz, Raven SEO, Hubspot, etc. have?",55,128,8543.8,8.505e-05
+120,qqp,What is a blind spot? Why is it not seen?,41,78,5211.7,5.294999999999999e-05
+121,qqp,"""How would you answer the question """"Why should we hire you”?""",43,128,8451.0,8.325e-05
+122,qqp,Is iOS supposed to clear out your music library when you cross national borders?,44,115,7577.5,7.56e-05
+123,qqp,Why doesn't Modi take action against Kejriwal for constant accusations and abuses?,46,13,1064.7,1.47e-05
+124,qqp,Does Quora allow external links in answers?,38,76,5033.2,5.130000000000001e-05
+125,qqp,How can I calculate my prescription for computer glasses?,39,128,8416.9,8.264999999999999e-05
+126,qqp,"What vegetables grows like weeds? Or what is the easiest vegetable to grow that requires no weeding, watering or care?",53,97,6540.5,6.615e-05
+127,qqp,What formula is used for making a rocket?,38,128,8366.7,8.25e-05
+128,qqp,What are the best things to do in life?,39,128,8382.4,8.264999999999999e-05
+129,qqp,What is the square root of 96 in radical form?,42,20,1441.4,1.83e-05
+130,qqp,Why were all of Jesus' 12 apostles men?,42,98,6432.6,6.51e-05
+131,qqp,"What is the best traditional/neo-trad tattoo artist in Sofia, Bulgaria?",45,13,1014.7,1.4550000000000001e-05
+132,qqp,Is there anywhere to watch SpongeBob episodes for free?,40,128,8377.4,8.28e-05
+133,qqp,Why do people read Chetan Bhagat?,40,128,8349.7,8.28e-05
+134,qqp,How did you join Quora?,36,27,1872.2,2.1599999999999996e-05
+135,qqp,"Can I get cash back with a credit card? If so, how?",44,128,8411.3,8.34e-05
+136,qqp,How do implement object localization algorithm in FPGA?,38,128,8363.8,8.25e-05
+137,qqp,What is Amazon's return policy for textbooks?,38,128,8358.0,8.25e-05
+138,qqp,How does banning 500 and 1000 rupee notes help to control black money?,51,128,8535.8,8.445e-05
+139,qqp,Can a killer whale eat a stingray?,38,66,4407.9,4.53e-05
+140,qqp,Why all the National parties are lacking National perspective?,39,128,8410.9,8.264999999999999e-05
+141,qqp,Don't you think Modi will repeal decision to ban 500 and 1000 notes as it will cause high inconvenience?,57,123,8222.4,8.235e-05
+142,qqp,What is the salary of PeopleSoft Administrators in Canada?,41,128,8377.5,8.295e-05
+143,qqp,What are your favorite mind-soothing English songs?,40,128,8441.7,8.28e-05
+144,qqp,Why is fast food generally considered bad for health?,39,109,7188.0,7.124999999999998e-05
+145,qqp,How is satire used in 'Pygmalion' by George Bernard Shaw?,45,128,8426.2,8.355e-05
+146,qqp,How do I get a job as a film and TV critic?,42,128,8374.2,8.31e-05
+147,qqp,What is the difference between SketchUp and other design softwares?,42,128,8405.5,8.31e-05
+148,qqp,What did Ptolemy know?,37,128,8366.1,8.235e-05
+149,qqp,When will YouTube Red come to Canada?,37,114,7463.5,7.395e-05
+150,qqp,Why is ionisation energy of tin less than that of lead?,42,128,8424.6,8.31e-05
+151,qqp,"Can cats eat corn? If so, what benefits does it provide?",43,128,8449.6,8.325e-05
+152,qqp,How do I find a suitable job for myself?,39,128,8404.5,8.264999999999999e-05
+153,qqp,Should animals be used for testing drugs and medicines?,39,128,8379.4,8.264999999999999e-05
+154,qqp,What are the most iconic movie lines/scenes of all time?,42,128,8406.6,8.31e-05
+155,qqp,Why don't I get drunk when I consume alcohol?,40,128,8366.1,8.28e-05
+156,qqp,How does one overcome depression and anxiety?,37,128,8377.3,8.235e-05
+157,qqp,Can 2 cups of drinking green tea after a binge be helpful in not gaining weight?,47,128,8457.4,8.384999999999999e-05
+158,qqp,Is 6 foot 4 too tall as an ideal height for a man?,45,128,8452.8,8.355e-05
+159,qqp,How do you install an air conditioner without a window?,40,128,8361.5,8.28e-05
+160,qqp,Why do we always have to blame others rather than changing ourselves?,42,128,8403.7,8.31e-05
+161,qqp,Why should the government have a zero unemployment rate as a top priority?,43,128,8410.2,8.325e-05
+162,qqp,Which is the best movie from 2016?,41,128,8413.4,8.295e-05
+163,qqp,Is the Ebola virus a living or non-living thing?,41,63,4205.7,4.395e-05
+164,qqp,How do I expose Spark Mllib as a REST service?,41,128,8363.0,8.295e-05
+165,qqp,Where can you find out what needs to be improved if your question was marked for needing revision?,48,112,7420.0,7.44e-05
+166,qqp,Do egg whites or egg yolks contain the dead chick?,41,72,4777.5,4.934999999999999e-05
+167,qqp,How could Michael Scofield have survived for him to return in season 5 of Prison Break in 2016?,54,128,8559.4,8.489999999999999e-05
+168,qqp,Is it normal to feel down after a first date when you realise you're not as attracted to the person as you'd hoped?,55,128,8577.8,8.505e-05
+169,qqp,Which came first matter or energy?,36,128,8336.4,8.22e-05
+170,qqp,How do I start IAS preparation along with BE engineering?,41,128,8375.7,8.295e-05
+171,qqp,I'm 16. I have a medical condition (personal). I'm going to die in 7 days (give or take 1-2 days). How should I spend them?,68,128,8684.0,8.7e-05
+172,qqp,When will Pokémon GO be released in Pakistan?,38,54,3638.9,3.8100000000000005e-05
+173,qqp,What is the University of Kaiserslautern like for an MS in CS?,47,128,8494.0,8.384999999999999e-05
+174,qqp,How can you compare and contrast egg rolls and spring rolls?,41,128,8396.6,8.295e-05
+175,qqp,What do you do to make your baby laugh?,39,128,8410.5,8.264999999999999e-05
+176,qqp,What are various food industry jobs in India?,38,128,8394.5,8.25e-05
+177,qqp,Daniel Ek: When an we expect Spotify in India?,40,128,8373.8,8.28e-05
+178,qqp,"I see roads on the Pokémon GO map that glow faintly and are lighter, almost white. What is that?",52,65,4475.7,4.68e-05
+179,qqp,What is the biggest ocean on the earth?,38,93,6138.4,6.15e-05
+180,qqp,What career choice do I have after completing a B.Tech in mechanical engineering if I am interested in space research?,52,128,8512.8,8.46e-05
+181,qqp,What are some good romantic slow songs (Bollywood Hindi songs)?,42,13,1005.0,1.4099999999999999e-05
+182,qqp,Can I become a pro boxer?,36,53,3543.3,3.7199999999999996e-05
+183,qqp,What is the meaning of GNWL 241/201 on train ticket waitlists? How does it vary from other quotas?,58,13,1144.4,1.65e-05
+184,qqp,"1=5,2=25,3=125,4=625,5=? What is the answer?",57,88,5957.3,6.135e-05
+185,qqp,Why doesn't honey spoil?,35,128,8353.7,8.205e-05
+186,qqp,Can someone give me proper piano notes for Laag Ja gale. the one on net is not proper?,51,13,1118.8,1.545e-05
+187,qqp,What were the major contributions of the president after Lyndon B. Johnson?,44,50,3399.1,3.66e-05
+188,qqp,What is magento dedicated server hosting?,37,128,8359.0,8.235e-05
+189,qqp,What is the most efficient way to make money?,39,128,8393.7,8.264999999999999e-05
+190,qqp,How do I crack tspsc group 2 exam in 2 months?,44,128,8434.7,8.34e-05
+191,qqp,How do you get over someone from your past?,39,13,997.0,1.3649999999999998e-05
+192,qqp,What's a good proofreading service for academic articles?,40,128,8330.1,8.28e-05
+193,qqp,Why are only Muslims allowed into Mecca and Medina?,40,112,7327.8,7.32e-05
+194,qqp,Should pedophilia be crime?,35,128,8359.0,8.205e-05
+195,qqp,What can cause the rupture of a vein?,38,128,8383.7,8.25e-05
+196,qqp,How does Fairy Tail Official differ from Fairy Tail?,39,13,1016.2,1.3649999999999998e-05
+197,qqp,Will banning Rs.500 and Rs.1000 notes help to solve black money and corruption?,52,128,8507.0,8.46e-05
+198,qqp,Is Taiwan part of or separate from China?,38,21,1520.9,1.83e-05
+199,qqp,What famous rappers are bloods and crips?,40,57,3779.4,4.0199999999999995e-05
+200,qqp,Is insider trading illegal in India?,36,128,8378.2,8.22e-05
+201,qqp,What is the tips to become a successful freelancer?,39,128,8422.0,8.264999999999999e-05
+202,qqp,How was your interview experience at IIM - B and C?,42,57,3812.0,4.0499999999999995e-05
+203,qqp,"What are some healthcare tech organizations, events, interest groups, meetup groups, organisations, professional societies, and professional bodies in India?",55,128,8579.3,8.505e-05
+204,qqp,"In One Piece, why is Sabo still alive after being shot?",43,128,8429.6,8.325e-05
+205,qqp,What's better a Wild boar silencer or Red rooster silencer for Royal Enfield Classic 350?,54,13,1170.1,1.59e-05
+206,qqp,Should I major in philosophy or psychology (assuming I can't major in both)?,45,128,8440.2,8.355e-05
+207,qqp,How would indelible ink be helpful to stop repeated exchange of notes announced by government?,47,128,8451.3,8.384999999999999e-05
+208,qqp,Why do we care for others?,36,128,8381.3,8.22e-05
+209,qqp,I scored 65 percentile in cat 2016 with just one day preparation being a non engineering is it good or bad?,57,128,8563.3,8.535e-05
+210,qqp,How do I apply and receive pan card in 48 hours with new facilities?,46,13,1069.2,1.47e-05
+211,qqp,How can you remove water from your ear?,38,128,8393.0,8.25e-05
+212,qqp,Whether tahsildar has legal powers of first class judicial magistrate?,43,78,5218.6,5.325e-05
+213,qqp,Female ejaculation?,32,112,7288.8,7.2e-05
+214,qqp,Operating principles of alternator?,35,128,8366.7,8.205e-05
+215,qqp,"Which is better, Redmi Note or Redmi Note 4G? Why?",46,128,8460.7,8.37e-05
+216,qqp,What is the law about being seperated since long time with partner?,43,117,7688.8,7.665e-05
+217,qqp,"How much my things are safe at MGCL, IIT Roorkee?",45,13,1027.3,1.4550000000000001e-05
+218,qqp,"""Is """"Now, the physics pf time"""" a book that I could be able to read?, If I am a person with average knowledge of physics.""",60,120,8066.6,8.1e-05
+219,qqp,What should your profile look like to get into NUS?,41,128,8371.5,8.295e-05
+220,qqp,My crush knows I like him but would he notice if I don't anymore if I ignore him? What would he think?,54,82,5578.0,5.73e-05
+221,qqp,What are the safety precautions on handling shotguns proposed by the NRA in Florida?,45,92,6128.4,6.195e-05
+222,qqp,Where can I buy electronic components in Ahmedabad?,39,128,8430.7,8.264999999999999e-05
+223,qqp,"What is the best, easisest and free method of learning app development?",45,128,8427.7,8.355e-05
+224,qqp,Is there proof of alien life form?,37,62,4125.2,4.2749999999999996e-05
+225,qqp,Can my TV watch me like a hidden camera?,39,67,4470.4,4.6049999999999994e-05
+226,qqp,What kinds of stress and pressures do young people associate with the online world?,44,128,8404.0,8.34e-05
+227,qqp,Why should Karnataka give Cauvery water to Tamil Nadu?,41,128,8395.5,8.295e-05
+228,qqp,What are some of the things that you can do in the US but not in India?,47,128,8454.6,8.384999999999999e-05
+229,qqp,Why did Indiana develop here?,35,125,8163.9,8.025e-05
+230,qqp,Who is the current education minister of India in 2016?,44,37,2567.0,2.88e-05
+231,qqp,Someone blocked me on Instagram. How do I unblock myself from their account?,45,122,8071.2,7.995e-05
+232,qqp,How do top programmers programm?,35,128,8339.9,8.205e-05
+233,qqp,What does it mean when you press on someone's name on instagram and it says user is not found?,50,128,8482.9,8.43e-05
+234,qqp,What would you need 64GB of RAM for?,41,128,8352.2,8.295e-05
+235,qqp,Who is Stewie on Family Guy?,38,77,5082.1,5.19e-05
+236,qqp,How do I fit into a friend group?,38,128,8397.1,8.25e-05
+237,qqp,"Why does oxygen become negative when it forms less than two bonds, and positive when it forms more than two, but carbon with three bonds can be positive or negative?",62,128,8612.2,8.609999999999999e-05
+238,qqp,How do I increase traffic on my site?,38,128,8383.1,8.25e-05
+239,qqp,Should I block third-party cookies?,36,128,8353.2,8.22e-05
+240,qqp,Who are the Impractical Jokers?,38,13,1016.2,1.35e-05
+241,qqp,What TV shows are similar to Neon Genesis Evangelion?,40,128,8379.2,8.28e-05
+242,qqp,"If war happen between India and Pakistan, then what could be the impact on Indian economy and stock market?",50,128,8491.6,8.43e-05
+243,qqp,What are remedies to get rid of belly fat?,39,128,8413.4,8.264999999999999e-05
+244,qqp,What is best career plan after completing graduation in b.tech (mechanical engineering)?,46,128,8447.6,8.37e-05
+245,qqp,Will a future colonist of Mars see the same constellations in the planet's night sky as those seen from earth? What will a Pluto explorer see?,61,128,8583.4,8.595e-05
+246,qqp,Why is Quora so obviously and may I add unfairly Liberal?,42,128,8392.8,8.31e-05
+247,qqp,Do you care what other people think of you?,39,97,6417.0,6.405e-05
+248,qqp,"What is it like to live in Lausanne, Switzerland as an expat?",46,128,8461.0,8.37e-05
+249,qqp,What are the types of microcomputers? What are their differences?,43,128,8436.6,8.325e-05
+250,qqp,How long do you think the hype of Pokémon GO will last?,42,128,8433.3,8.31e-05
+251,qqp,What is your New Year Resolution for 2017?,42,46,3133.9,3.39e-05
+252,qqp,What are sad songs in English?,36,89,5853.5,5.88e-05
+253,qqp,I don't know if I am bisexual or gay. What should I do?,45,94,6246.7,6.315e-05
+254,qqp,I think I have ADD/ADHD but I can't seem to get any help from a physician. I'm 21 and need advice to get help?,62,128,8619.4,8.609999999999999e-05
+255,qqp,How do I clear cat?,35,13,999.5,1.305e-05
+256,qqp,What is your favourite web programming language?,37,52,3493.4,3.675e-05
+257,qqp,What are some good songs to lyric prank your boyfriend?,40,128,8419.5,8.28e-05
+258,qqp,Did men ready land on the moon?,37,52,3495.7,3.675e-05
+259,qqp,What is acetone?,34,128,8315.1,8.189999999999998e-05
+260,qqp,"How can we generate 1.21 Gigawatts in real life, now that we're 20 years ahead of Doc Brown?",58,128,8559.0,8.55e-05
+261,qqp,Why don't I like performing cunnilingus?,40,93,6169.4,6.18e-05
+262,qqp,What are the most interesting fields ML is being used in today?,42,128,8447.9,8.31e-05
+263,qqp,What will be Hillary Clinton's immigration policies be like?,40,128,8412.6,8.28e-05
+264,qqp,How knowing Foreign language helps an engineer to get a job?,41,128,8410.0,8.295e-05
+265,qqp,What are my chances to get a call from IIM?,41,13,1005.4,1.3949999999999999e-05
+266,qqp,"Which is more common, a conservative Democrat or a liberal Republican? Why so?",45,128,8425.4,8.355e-05
+267,qqp,Which book is the best for the SSC JE exam?,40,128,8421.0,8.28e-05
+268,qqp,"""All of my questions are marked """"needs improvement."""" Why?""",41,46,3111.4,3.375e-05
+269,qqp,What are the major differences between Chinese and Western cultures?,40,128,8401.6,8.28e-05
+270,qqp,"Did Trump land the DC post office project by fair/impartial/blind competitive bidding, or did he get access to the property by some other process?",59,37,2711.3,3.1049999999999996e-05
+271,qqp,Should I learn Portuguese and Spanish together?,37,128,8396.0,8.235e-05
+272,qqp,How can I join Indian Air Force after be in mechanical engineering?,42,128,8402.3,8.31e-05
+273,qqp,What will be a good 2-day itinerary for Pondicherry?,43,128,8435.7,8.325e-05
+274,qqp,"Which is the best camera phone under Rs 25,000?",45,128,8438.3,8.355e-05
+275,qqp,Why studios are still using CRT monitors in video editing?,40,128,8362.8,8.28e-05
+276,qqp,Are sakaldiwipi brahmins from Egypt?,40,59,3917.8,4.14e-05
+277,qqp,What workout clothes did guys wear in the summer back in the year 1990?,48,128,8469.3,8.4e-05
+278,qqp,What is the difference between drama and play?,38,128,8375.3,8.25e-05
+279,qqp,Is it likely to get pregnant during day 3 of my period with unprotected sex?,46,120,7920.2,7.890000000000001e-05
+280,qqp,How can I prepare for JEE Advanced in 15 days?,43,128,8454.5,8.325e-05
+281,qqp,What is the syllabus for GATE ME?,39,128,8412.0,8.264999999999999e-05
+282,qqp,How do I tell the difference between infatuation and love?,42,128,8388.4,8.31e-05
+283,qqp,"""What are some examples of sentences using the word """"voluble""""?""",43,128,8413.1,8.325e-05
+284,qqp,Why did Quora switch fonts?,36,128,8350.8,8.22e-05
+285,qqp,How can the chemical equation for protein be determined?,39,128,8414.6,8.264999999999999e-05
+286,qqp,Is it safe to apply aloe vera gel on the face overnight?,43,128,8421.2,8.325e-05
+287,qqp,How do you deal with anger and frustration?,38,128,8382.8,8.25e-05
+288,qqp,How do people die in their sleep?,37,128,8379.7,8.235e-05
+289,qqp,What is the best way to deal with impossible people?,40,128,8369.9,8.28e-05
+290,qqp,What about the job of psychiatrist?,36,91,5990.6,6e-05
+291,qqp,How did the universe look like before the Big Bang?,40,128,8376.8,8.28e-05
+292,qqp,Which anime has the best ending?,36,88,5796.8,5.82e-05
+293,qqp,Why is sunlight from the sun to the moon can't be seen from earth?,45,128,8451.8,8.355e-05
+294,qqp,How do I get my PF account number? If company refuse to give my PF number?,47,13,1088.0,1.485e-05
+295,qqp,What's the difference between a 3D and a 4D movie?,45,128,8422.2,8.355e-05
+296,qqp,Is it possible to do CA without articleship?,39,128,8417.5,8.264999999999999e-05
+297,qqp,If you are forced to enter a video game but you will never get out of it and you can only take 2 people with you. Who would you take and what game?,65,128,8653.7,8.655e-05
+298,qqp,What do all Indians commonly doing wrong?,37,71,4726.4,4.815e-05
+299,qqp,How do I make money from home?,37,128,8369.6,8.235e-05

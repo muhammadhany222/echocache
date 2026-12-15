@@ -1,0 +1,41 @@
+Warning: You are sending unauthenticated requests to the HF Hub. Please set a HF_TOKEN to enable higher rate limits and faster downloads.
+Generating train split:   0%|          | 0/363846 [00:00<?, ? examples/s]Generating train split:  54%|█████▎    | 195000/363846 [00:00<00:00, 1930422.86 examples/s]Generating train split: 100%|██████████| 363846/363846 [00:00<00:00, 2215683.38 examples/s]
+Generating validation split:   0%|          | 0/40430 [00:00<?, ? examples/s]Generating validation split: 100%|██████████| 40430/40430 [00:00<00:00, 2279672.39 examples/s]
+Generating test split:   0%|          | 0/390965 [00:00<?, ? examples/s]Generating test split:  57%|█████▋    | 221000/390965 [00:00<00:00, 2202451.09 examples/s]Generating test split: 100%|██████████| 390965/390965 [00:00<00:00, 2388042.88 examples/s]
+[lmsys] HF_TOKEN not set - skipping LMSYS (gated dataset).
+Profiling 300 prompts on qwen2.5:1.5b ...
+  0/300  last 8411 ms
+  25/300  last 7009 ms
+  50/300  last 8346 ms
+  75/300  last 8400 ms
+  100/300  last 8368 ms
+  125/300  last 8417 ms
+  150/300  last 8425 ms
+  175/300  last 8410 ms
+  200/300  last 8378 ms
+  225/300  last 4470 ms
+  250/300  last 8433 ms
+  275/300  last 8363 ms
+{
+  "model": "qwen2.5:1.5b",
+  "vm_size": "Standard_D4s_v5",
+  "region": "swedencentral",
+  "host": "vm-echocache",
+  "seed": 42,
+  "n": 300,
+  "wall_seconds": 2102.9,
+  "by_source": {
+    "qqp": {
+      "n": 300,
+      "latency_ms_mean": 7009.8,
+      "latency_ms_p50": 8377.3,
+      "latency_ms_p95": 8537.8,
+      "prompt_tokens_mean": 42.5,
+      "completion_tokens_mean": 106.1,
+      "api_cost_usd_per_call_mean": 7.001199999999999e-05,
+      "vm_cost_usd_per_call_mean": 0.0003894325925925926
+    }
+  }
+}
+[blob] uploaded results/llm_profile/profile.csv -> results/llm_profile/profile.csv
+[blob] uploaded results/llm_profile/summary.json -> results/llm_profile/summary.json

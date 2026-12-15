@@ -1,0 +1,14 @@
+nohup: ignoring input
+Loading weights:   0%|          | 0/103 [00:00<?, ?it/s]Loading weights:  52%|█████▏    | 54/103 [00:00<00:00, 490.42it/s]Loading weights: 100%|██████████| 103/103 [00:00<00:00, 477.99it/s]
+Warning: You are sending unauthenticated requests to the HF Hub. Please set a HF_TOKEN to enable higher rate limits and faster downloads.
+Loading weights:   0%|          | 0/105 [00:00<?, ?it/s]Loading weights: 100%|██████████| 105/105 [00:00<00:00, 4030.99it/s]
+/home/mohamed/echocache/demo/api.py:42: FutureWarning: The `get_sentence_embedding_dimension` method has been renamed to `get_embedding_dimension`.
+  self.index = faiss.IndexFlatIP(embedder.get_sentence_embedding_dimension())
+INFO:     Started server process [1179]
+INFO:     Waiting for application startup.
+INFO:     Application startup complete.
+INFO:     Uvicorn running on http://0.0.0.0:8000 (Press CTRL+C to quit)
+INFO:     127.0.0.1:56668 - "POST /ask HTTP/1.1" 200 OK
+INFO:     127.0.0.1:41844 - "POST /ask HTTP/1.1" 200 OK
+INFO:     127.0.0.1:41854 - "POST /ask HTTP/1.1" 200 OK
+INFO:     127.0.0.1:58014 - "GET /stats HTTP/1.1" 200 OK
