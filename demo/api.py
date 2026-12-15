@@ -179,6 +179,22 @@ def get_stats():
     return out
 
 
+class Warm(BaseModel):
+    items: list[dict]          # [{"prompt": ..., "answer": ...}]
+    modes: list[str] = ["exact", "threshold", "echocache"]
+
+
+@app.post("/warm")
+def warm(req: Warm):
+    """Pre-fill caches without LLM calls (used by the load test; answers are placeholders)."""
+    embs = embedder.encode([it["prompt"] for it in req.items], normalize_embeddings=True, batch_size=64)
+    with lock:
+        for m in req.modes:
+            for it, e in zip(req.items, embs):
+                caches[m].insert(it["prompt"], e, it.get("answer", "[warm-up answer]"))
+    return {"inserted": len(req.items), "modes": req.modes}
+
+
 @app.post("/reset")
 def reset():
     global caches, stats
