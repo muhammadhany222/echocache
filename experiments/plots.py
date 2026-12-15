@@ -79,17 +79,22 @@ def fig3_bars(sw, ec, delta="0.02"):
 
 
 def fig4_latency_box(ec_dir, delta="0.02", seed=42):
-    data, labels = [], []
-    for a in ("threshold", "echocache", "echocache_noverifier"):
+    """Per-request latency is bimodal (hit ~ms, miss ~7-8 s), so show the empirical CDF on a log axis."""
+    fig, ax = plt.subplots(figsize=(6.4, 3.8)); found = False
+    for a, lab in (("threshold", "B3 fixed threshold"), ("echocache", "EchoCache"),
+                   ("echocache_noverifier", "EchoCache without verifier")):
         f = ec_dir / f"decisions_{a}_d{delta}_s{seed}.parquet"
-        if f.exists():
-            d = pd.read_parquet(f); d = d[d.split == "test"]
-            data.append((d.overhead_ms + d.llm_ms) / 1000); labels.append(a)
-    if not data: return
-    fig, ax = plt.subplots(figsize=(6.4, 3.8))
-    ax.boxplot(data, labels=labels, showfliers=False)
-    ax.set(ylabel="Per-request latency (s)", title=f"Latency distribution (QQP test, δ={float(delta):.0%})")
-    save(fig, "fig_latency_box.png")
+        if not f.exists():
+            continue
+        d = pd.read_parquet(f); d = d[d.split == "test"]
+        lat = np.sort(np.maximum((d.overhead_ms + d.llm_ms).to_numpy(), 0.01))
+        ax.step(lat, np.arange(1, len(lat) + 1) / len(lat) * 100, where="post", label=lab, color=C[a]); found = True
+    if not found:
+        plt.close(fig); return
+    ax.set(xscale="log", xlabel="Per-request latency (ms, log scale)", ylabel="Requests served within (%)",
+           title=f"Latency CDF (QQP test, δ={float(delta):.0%}): hits in ms, misses ~7-8 s")
+    ax.legend(fontsize=8, loc="lower right")
+    save(fig, "fig_latency_cdf.png")
 
 
 def fig5_similarity_hist(npz):
@@ -100,7 +105,7 @@ def fig5_similarity_hist(npz):
     ax.hist(S[ok & Cc], bins, alpha=.6, label="nearest is a true duplicate (correct hit if reused)", color="#2ca02c")
     ax.hist(S[ok & ~Cc], bins, alpha=.6, label="nearest is NOT a duplicate (wrong hit if reused)", color="#d62728")
     ax.set(xlabel="Cosine similarity to nearest earlier question", ylabel="Queries",
-           title="Correct and wrong matches overlap → one threshold cannot separate them")
+           title="Correct vs wrong nearest matches (QQP, MiniLM)")
     ax.legend(fontsize=8)
     save(fig, "fig_similarity_hist.png")
 
