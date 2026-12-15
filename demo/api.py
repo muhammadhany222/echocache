@@ -39,7 +39,7 @@ def normalize(t: str) -> str:
 # ---------------- FALLBACK caches (replace with baselines/ + echocache_method/) ----------------
 class _Store:
     def __init__(self):
-        self.index = faiss.IndexFlatIP(embedder.get_sentence_embedding_dimension())
+        self.index = faiss.IndexFlatIP(embedder.get_embedding_dimension() if hasattr(embedder,'get_embedding_dimension') else embedder.get_sentence_embedding_dimension())
         self.texts, self.answers = [], []
 
     def nearest(self, emb, k=3):
@@ -125,6 +125,10 @@ lock = threading.Lock()
 caches = _build_caches()
 stats = {m: Stats() for m in caches}
 mean_llm_ms, mean_cost = 7000.0, 7e-5   # updated with every real LLM call
+
+# Warm-up: load the LLM and models into memory so the first demo request is not a 25 s cold start
+ask_llm("warm-up", max_tokens=1)
+embedder.encode("warm-up"); verifier.predict([("a", "b")])
 
 
 class Ask(BaseModel):

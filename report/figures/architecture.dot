@@ -1,0 +1,46 @@
+digraph G {
+  graph [rankdir=LR, fontname="Helvetica", fontsize=12, nodesep=0.35, ranksep=0.55, pad=0.3, bgcolor="white", compound=true];
+  node  [shape=box, style="rounded,filled", fontname="Helvetica", fontsize=11, color="#4a5568", fillcolor="white", penwidth=1.2];
+  edge  [fontname="Helvetica", fontsize=9, color="#4a5568", penwidth=1.1, arrowsize=0.7];
+
+  user  [label="User / Demo UI\n(browser, Streamlit)", fillcolor="#edf2f7"];
+  hf    [label="Hugging Face Hub\nQQP · LMSYS-Chat-1M\n(public datasets)", fillcolor="#edf2f7"];
+  dev   [label="Team laptops\n+ GitHub repo", fillcolor="#edf2f7"];
+
+  subgraph cluster_azure {
+    label="Microsoft Azure  ·  resource group rg-echocache  ·  Sweden Central"; labeljust=l; fontsize=12;
+    style="rounded,dashed"; color="#0078d4"; fontcolor="#0078d4";
+
+    subgraph cluster_vm {
+      label="VM vm-echocache  (Standard_D4s_v5 · 4 vCPU · 16 GB · Ubuntu 22.04)"; labeljust=l; fontsize=11;
+      style="rounded,filled"; fillcolor="#ebf4fb"; color="#0078d4";
+      api   [label="FastAPI /ask\n(demo/api.py)", fillcolor="#ffffff"];
+      emb   [label="Embedding model\nall-MiniLM-L6-v2\n(bge-small for comparison)"];
+      cache [label="Semantic cache\nFAISS index (cosine)\nB2 exact · B3 threshold ·\nEchoCache 3-band"];
+      ver   [label="Verifier\ncross-encoder\n(borderline band only)"];
+      llm   [label="LLM: Ollama\nqwen2.5:1.5b\n(cache misses)", fillcolor="#fff7e6", color="#c05621"];
+      exp   [label="Experiment pipeline\npreprocess · embed ·\nsweep · calibrate · plots"];
+    }
+    blob  [label="Blob Storage echocache30526\ncontainer echocache\nraw/ · processed/ · results/", shape=cylinder, fillcolor="#e6fffa", color="#2c7a7b"];
+    mon   [label="Azure Monitor +\nCost Management", fillcolor="#f7fafc"];
+    fdry  [label="Microsoft Foundry\n(Azure OpenAI)\nno quota on free trial", style="rounded,dashed", fontcolor="#718096", color="#a0aec0"];
+    iam   [label="Entra ID · IAM roles\nNSG (SSH/8000) · .env secrets", fillcolor="#f7fafc"];
+  }
+
+  user -> api [label="prompt", color="#2b6cb0"];
+  api -> emb -> cache;
+  cache -> api [label="hit: cached answer (ms)", color="#2f855a", fontcolor="#2f855a"];
+  cache -> ver [label="borderline", style=dashed];
+  ver -> api  [label="accept", style=dashed, color="#2f855a"];
+  cache -> llm [label="miss (~7 s)", color="#c05621", fontcolor="#c05621"];
+  llm -> cache [label="insert answer", style=dotted];
+  api -> user [label="answer + latency", color="#2b6cb0"];
+
+  hf -> blob [label="1. download raw"];
+  blob -> exp [label="2. preprocess / embed"];
+  exp -> blob [label="3. streams, embeddings,\nresults"];
+  exp -> cache [style=dotted, arrowhead=none];
+  dev -> exp [label="git pull · SSH", style=dashed];
+  mon -> api [style=dotted, arrowhead=none, label="metrics"];
+  fdry -> llm [style=dotted, arrowhead=none, color="#a0aec0", label="planned swap"];
+}
