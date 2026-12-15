@@ -13,7 +13,7 @@ import numpy as np, pandas as pd
 from common import config
 from echocache_method.data_access import load_stream
 from echocache_method.echocache import EchoCache
-from echocache_method.verifier import CrossEncoderVerifier
+from echocache_method.verifier import make_verifier
 
 try:
     from baselines.threshold_cache import ThresholdCache  # Shahd
@@ -64,10 +64,10 @@ def summarize(dec, approach, params, a, seed):
 
 def main(a):
     df, E = load_stream(a.dataset, a.emb, dev=a.dev)
-    tag = f"{a.dataset}_{a.emb}" + ("_DEV" if a.dev else "")
+    tag = f"{a.dataset}_{a.emb}_{a.verifier}" + ("_DEV" if a.dev else "")
     chosen = json.loads(Path(f"results/calibration/{tag}/chosen.json").read_text())
     prof = load_profile()
-    ver = CrossEncoderVerifier()
+    ver = make_verifier(a.verifier)
     out = Path("results/echocache") / tag; out.mkdir(parents=True, exist_ok=True)
     rows = []
     for seed in config.SEEDS:
@@ -100,4 +100,5 @@ if __name__ == "__main__":
     ap = argparse.ArgumentParser()
     ap.add_argument("--dataset", default="qqp"); ap.add_argument("--emb", default="minilm")
     ap.add_argument("--top_k", type=int, default=3); ap.add_argument("--dev", action="store_true")
+    ap.add_argument("--verifier", default="nli", choices=["nli", "stsb"])
     main(ap.parse_args())

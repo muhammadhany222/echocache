@@ -9,3 +9,4 @@ venv/
 /data/raw/
 /data/processed/
 .ipynb_checkpoints/
+local_data/
