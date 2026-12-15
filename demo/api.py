@@ -17,7 +17,7 @@ import numpy as np
 import faiss
 from fastapi import FastAPI
 from pydantic import BaseModel
-from sentence_transformers import SentenceTransformer, CrossEncoder
+from sentence_transformers import SentenceTransformer
 from common import config
 from common.llm_client import ask_llm, api_equivalent_cost
 
@@ -26,87 +26,56 @@ TAU = float(os.getenv("DEMO_TAU", 0.85))          # fixed-threshold baseline
 TAU_LOW = float(os.getenv("DEMO_TAU_LOW", 0.75))  # EchoCache band (replace with calibrated values)
 TAU_HIGH = float(os.getenv("DEMO_TAU_HIGH", 0.92))
 GAMMA = float(os.getenv("DEMO_GAMMA", 0.6))
-VERIFIER = os.getenv("DEMO_VERIFIER", "cross-encoder/stsb-distilroberta-base")
 
 embedder = SentenceTransformer(EMB_MODEL)
-verifier = CrossEncoder(VERIFIER)
 
 
 def normalize(t: str) -> str:
     return " ".join(t.lower().strip().rstrip("?.! ").split())
 
 
-# ---------------- FALLBACK caches (replace with baselines/ + echocache_method/) ----------------
-class _Store:
-    def __init__(self):
-        self.index = faiss.IndexFlatIP(embedder.get_embedding_dimension() if hasattr(embedder,'get_embedding_dimension') else embedder.get_sentence_embedding_dimension())
-        self.texts, self.answers = [], []
+# ---------------- Real project caches (baselines/ + echocache_method/) with calibrated settings ----------------
+import json
+from pathlib import Path
+from baselines.no_cache import NoCache
+from baselines.exact_cache import ExactCache
+from baselines.threshold_cache import ThresholdCache
+from echocache_method.echocache import EchoCache
+from echocache_method.verifier import make_verifier
 
-    def nearest(self, emb, k=3):
-        if self.index.ntotal == 0:
-            return []
-        sims, ids = self.index.search(emb[None, :].astype("float32"), min(k, self.index.ntotal))
-        return [(float(s), int(i)) for s, i in zip(sims[0], ids[0])]
-
-    def add(self, text, emb, answer):
-        self.index.add(emb[None, :].astype("float32")); self.texts.append(text); self.answers.append(answer)
-
-
-class NoCache:
-    def lookup(self, text, emb): return dict(hit=False, band="miss")
-    def insert(self, text, emb, answer): pass
+DELTA = os.getenv("DEMO_DELTA", "0.01")                      # error budget whose calibrated settings are used
+_CHOSEN = Path("results/calibration/qqp_minilm_nli/chosen.json")
+if _CHOSEN.exists():
+    _c = json.loads(_CHOSEN.read_text())[DELTA]
+    TAU = _c["b3"]["tau"]; TAU_LOW, TAU_HIGH, GAMMA = (_c["echocache"][k] for k in ("tau_low", "tau_high", "gamma"))
+verifier = make_verifier("nli")
+DIM = embedder.get_embedding_dimension() if hasattr(embedder, "get_embedding_dimension") \
+    else embedder.get_sentence_embedding_dimension()
 
 
-class ExactCache:
-    def __init__(self): self.d = {}
+class Served:
+    """Adapter: the project caches return a Decision; the demo also needs the stored answer and prompt text."""
+    def __init__(self, cache):
+        self.cache, self.answers, self.texts, self.next_qid = cache, {}, {}, 0
+
     def lookup(self, text, emb):
-        k = normalize(text)
-        return dict(hit=True, band="exact", answer=self.d[k], matched=text, similarity=1.0) if k in self.d \
-            else dict(hit=False, band="miss")
-    def insert(self, text, emb, answer): self.d[normalize(text)] = answer
+        d = self.cache.lookup(-1, text, emb)
+        out = dict(hit=d.hit, band=d.band, similarity=d.similarity,
+                   matched=self.texts.get(d.matched_qid), verifier_ms=round(d.overhead_ms, 1))
+        if d.hit:
+            out["answer"] = self.answers.get(d.matched_qid, "")
+        return out
 
-
-class ThresholdCache:
-    def __init__(self, tau): self.tau, self.s = tau, _Store()
-    def lookup(self, text, emb):
-        nn = self.s.nearest(emb, 1)
-        if nn and nn[0][0] >= self.tau:
-            s, i = nn[0]
-            return dict(hit=True, band="high", answer=self.s.answers[i], matched=self.s.texts[i], similarity=s)
-        return dict(hit=False, band="miss", similarity=nn[0][0] if nn else None,
-                    matched=self.s.texts[nn[0][1]] if nn else None)
-    def insert(self, text, emb, answer): self.s.add(text, emb, answer)
-
-
-class EchoCacheDemo:
-    def __init__(self, lo, hi, gamma): self.lo, self.hi, self.gamma, self.s = lo, hi, gamma, _Store()
-    def lookup(self, text, emb):
-        nn = self.s.nearest(emb, 3)
-        if not nn:
-            return dict(hit=False, band="miss")
-        s0, i0 = nn[0]
-        if s0 >= self.hi:
-            return dict(hit=True, band="high", answer=self.s.answers[i0], matched=self.s.texts[i0], similarity=s0)
-        if s0 < self.lo:
-            return dict(hit=False, band="low", similarity=s0, matched=self.s.texts[i0])
-        cands = [(s, i) for s, i in nn if s >= self.lo]
-        scores = verifier.predict([(text, self.s.texts[i]) for _, i in cands])
-        j = int(np.argmax(scores))
-        s, i = cands[j]
-        if scores[j] >= self.gamma:
-            return dict(hit=True, band="borderline_accept", answer=self.s.answers[i], matched=self.s.texts[i],
-                        similarity=s, verifier_score=float(scores[j]))
-        return dict(hit=False, band="borderline_reject", similarity=s0, matched=self.s.texts[i0],
-                    verifier_score=float(scores[j]))
-    def insert(self, text, emb, answer): self.s.add(text, emb, answer)
+    def insert(self, text, emb, answer):
+        q = self.next_qid; self.next_qid += 1
+        self.answers[q], self.texts[q] = answer, text
+        self.cache.insert(q, text, emb, answer)
 
 
 def _build_caches():
-    # TODO: once merged, replace with
-    #   from baselines.no_cache import NoCache; from baselines.exact_cache import ExactCache
-    #   from baselines.threshold_cache import ThresholdCache; from echocache_method.echocache import EchoCache
-    return {"no_cache": NoCache(), "exact": ExactCache(), "threshold": ThresholdCache(TAU),
-            "echocache": EchoCacheDemo(TAU_LOW, TAU_HIGH, GAMMA)}
+    return {"no_cache": Served(NoCache()), "exact": Served(ExactCache()),
+            "threshold": Served(ThresholdCache(DIM, TAU)),
+            "echocache": Served(EchoCache(DIM, TAU_LOW, TAU_HIGH, GAMMA, verifier, top_k=3))}
 # ----------------------------------------------------------------------------------------------
 
 
@@ -128,7 +97,7 @@ mean_llm_ms, mean_cost = 7000.0, 7e-5   # updated with every real LLM call
 
 # Warm-up: load the LLM and models into memory so the first demo request is not a 25 s cold start
 ask_llm("warm-up", max_tokens=1)
-embedder.encode("warm-up"); verifier.predict([("a", "b")])
+embedder.encode("warm-up"); verifier.score([("a", "b")])
 
 
 class Ask(BaseModel):
@@ -164,7 +133,7 @@ def ask(req: Ask):
             st.llm_ms += llm_ms
     return {"answer": answer, "mode": req.mode, "hit": d["hit"], "band": d["band"],
             "similarity": d.get("similarity"), "matched_prompt": d.get("matched"),
-            "verifier_score": d.get("verifier_score"),
+            "lookup_ms": d.get("verifier_ms"),
             "latency_ms": {"lookup": round(lookup_ms, 1), "llm": round(llm_ms, 1), "total": round(total, 1)}}
 
 
@@ -205,4 +174,5 @@ def reset():
 
 @app.get("/health")
 def health():
-    return {"ok": True, "llm": config.LLM_MODEL, "embedder": EMB_MODEL}
+    return {"ok": True, "llm": config.LLM_MODEL, "embedder": EMB_MODEL, "delta": DELTA,
+            "b3_tau": TAU, "echocache": {"tau_low": TAU_LOW, "tau_high": TAU_HIGH, "gamma": GAMMA}}
