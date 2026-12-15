@@ -42,9 +42,9 @@ async def run_level(client, prompts, mode, conc):
     wall = time.perf_counter() - t0
     lat = np.array([r["latency_ms"] for r in res])
     return dict(mode=mode, concurrency=conc, n=len(res), wall_s=round(wall, 2),
-                throughput_rps=round(len(res) / wall, 3), p50_ms=round(np.percentile(lat, 50), 1),
-                p95_ms=round(np.percentile(lat, 95), 1), mean_ms=round(lat.mean(), 1),
-                hit_rate=round(np.mean([r["hit"] for r in res]), 3))
+                throughput_rps=round(len(res) / wall, 3), p50_ms=round(float(np.percentile(lat, 50)), 1),
+                p95_ms=round(float(np.percentile(lat, 95)), 1), mean_ms=round(float(lat.mean()), 1),
+                hit_rate=round(float(np.mean([r["hit"] for r in res])), 3))
 
 
 async def main(a):
@@ -52,13 +52,20 @@ async def main(a):
     pairs = qqp_duplicate_pairs(a.n_pairs, a.seed)
     rows = []
     async with httpx.AsyncClient() as c:
-        await c.post(f"{API}/reset")
-        await c.post(f"{API}/warm", json={"items": [{"prompt": q1} for q1, _ in pairs]}, timeout=600)
         for conc in levels:
+            # fresh, identically warmed cache for every level -> levels are independent and comparable
+            await c.post(f"{API}/reset")
+            await c.post(f"{API}/warm", json={"items": [{"prompt": q1} for q1, _ in pairs]}, timeout=600)
             qs = [q2 for _, q2 in pairs][: a.n_cached]
             r = await run_level(c, qs, "echocache", conc); rows.append(r); print(r, flush=True)
+        if a.skip_nocache:
+            old = pd.read_csv("results/cloud_perf/load_test.csv")
+            rows += old[old["mode"] == "no_cache"].to_dict("records")
+            levels_nc = []
+        else:
+            levels_nc = levels
         miss_prompts = [q2 for _, q2 in pairs][-a.n_nocache * len(levels):]
-        for k, conc in enumerate(levels):
+        for k, conc in enumerate(levels_nc):
             qs = miss_prompts[k * a.n_nocache:(k + 1) * a.n_nocache]
             r = await run_level(c, qs, "no_cache", conc); rows.append(r); print(r, flush=True)
 
@@ -89,4 +96,5 @@ if __name__ == "__main__":
     ap.add_argument("--n_cached", type=int, default=200)
     ap.add_argument("--n_nocache", type=int, default=8)
     ap.add_argument("--seed", type=int, default=42)
+    ap.add_argument("--skip_nocache", action="store_true", help="reuse no_cache rows from the previous run")
     asyncio.run(main(ap.parse_args()))
