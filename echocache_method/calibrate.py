@@ -16,8 +16,8 @@ from common import config
 from echocache_method.data_access import load_stream
 from echocache_method.verifier import make_verifier
 
-TAU_LOW = [0.60, 0.65, 0.70, 0.75, 0.80, 0.85]
-TAU_HIGH = [0.88, 0.90, 0.91, 0.92, 0.93, 0.94, 0.95, 0.96, 0.97, 0.98, 0.99, 1.01]  # 1.01 = no direct reuse
+TAU_LOW = [0.60, 0.65, 0.70, 0.75, 0.80, 0.85, 0.90]
+TAU_HIGH = [0.75, 0.80, 0.82, 0.84, 0.85, 0.86, 0.87, 0.88, 0.89, 0.90, 0.91, 0.92, 0.93, 0.94, 0.95, 0.96, 0.97, 0.98, 0.99, 1.01]  # 1.01 = no direct reuse
 GAMMA = [0.5, 0.6, 0.7, 0.8, 0.9, 0.95, 0.98, 0.99, 1.01]  # 1.01 = verifier accepts nothing (== B3 at tau_high)
 B3_TAUS = sorted(set(config.THRESHOLDS + [0.86, 0.87, 0.89, 0.91, 0.93, 0.94, 0.96, 0.98]))
 
@@ -66,7 +66,13 @@ def eval_echo(S, C, V, rows, lo, hi, gamma):
 
 def main(a):
     df, E = load_stream(a.dataset, a.emb, dev=a.dev)
-    S, I, C, V = precompute(df, E, k=a.top_k, verifier=make_verifier(a.verifier))
+    tag = f"{a.dataset}_{a.emb}_{a.verifier}" + ("_DEV" if a.dev else "")
+    cached = Path("results/calibration") / tag / "precomputed.npz"
+    if a.reuse and cached.exists():
+        z = np.load(cached); S, I, C, V = z["S"], z["I"], z["C"], z["V"]
+        print(f"[reuse] loaded {cached}")
+    else:
+        S, I, C, V = precompute(df, E, k=a.top_k, verifier=make_verifier(a.verifier))
     calib = np.nonzero(df.split.to_numpy() == "calib")[0]
     test = np.nonzero(df.split.to_numpy() == "test")[0]
 
@@ -74,7 +80,7 @@ def main(a):
                             **dict(zip(["test_hit", "test_err"], eval_b3(S, C, test, t)))) for t in B3_TAUS])
     grid = []
     for lo, hi, gm in itertools.product(TAU_LOW, TAU_HIGH, GAMMA):
-        if lo >= hi:
+        if lo > hi:
             continue
         ch, ce, cb = eval_echo(S, C, V, calib, lo, hi, gm)
         th, te, tb = eval_echo(S, C, V, test, lo, hi, gm)
@@ -90,7 +96,6 @@ def main(a):
                           "b3": b.iloc[0].to_dict() if len(b) else None}
         print(f"delta={d:.0%}  B3: {chosen[str(d)]['b3']}\n          Echo: {chosen[str(d)]['echocache']}")
 
-    tag = f"{a.dataset}_{a.emb}_{a.verifier}" + ("_DEV" if a.dev else "")
     out = Path("results/calibration") / tag; out.mkdir(parents=True, exist_ok=True)
     grid.to_csv(out / "echocache_grid.csv", index=False); b3.to_csv(out / "b3_grid.csv", index=False)
     (out / "chosen.json").write_text(json.dumps(chosen, indent=2))
@@ -107,4 +112,5 @@ if __name__ == "__main__":
     ap.add_argument("--dataset", default="qqp"); ap.add_argument("--emb", default="minilm")
     ap.add_argument("--top_k", type=int, default=3); ap.add_argument("--dev", action="store_true")
     ap.add_argument("--verifier", default="nli", choices=["nli", "stsb"])
+    ap.add_argument("--reuse", action="store_true", help="reuse saved similarities + verifier scores")
     main(ap.parse_args())
