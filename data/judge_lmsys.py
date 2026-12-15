@@ -24,9 +24,10 @@ def sample(a):
         d = d[[df.text[int(q)].strip().lower() != df.text[int(m)].strip().lower() for q, m in zip(d.qid, d.matched_qid)]]
         parts.append(d.assign(approach=appr))
     hits = pd.concat(parts)
-    # one label per unique (query, match) pair; sample stratified by approach
+    # Strata by BAND (not by approach): "high" band is shared by B3 and EchoCache; "borderline_accept"
+    # exists only in EchoCache. Per-approach error is estimated afterwards from per-band wrong shares.
     pairs = hits.drop_duplicates(["qid", "matched_qid"])
-    smp = pairs.groupby("approach", group_keys=False).apply(lambda g: g.sample(min(len(g), a.n // 2), random_state=42))
+    smp = pairs.groupby("band", group_keys=False).apply(lambda g: g.sample(min(len(g), a.n // 2), random_state=42))
     labels = []
     for i, r in enumerate(smp.itertuples()):
         q, m = df.text[int(r.qid)], df.text[int(r.matched_qid)]
@@ -38,25 +39,40 @@ def sample(a):
     Path("results/lmsys").mkdir(parents=True, exist_ok=True)
     lab.to_parquet("results/lmsys/judge_labels.parquet")
     blob_io.upload("results/lmsys/judge_labels.parquet", "processed/lmsys_judge_labels.parquet")
-    lab.sample(min(50, len(lab)), random_state=1).assign(human="")[
-        ["qid", "matched_qid", "approach", "similarity", "query", "matched", "human"]].to_csv(
+    lab.groupby("band", group_keys=False).apply(lambda g: g.sample(min(len(g), 25), random_state=1)).assign(human="")[
+        ["qid", "matched_qid", "band", "similarity", "query", "matched", "human"]].to_csv(
         "results/lmsys/manual_check.csv", index=False)
-    print(lab.groupby("approach").judge_same.agg(["mean", "count"]))
+    print(lab.groupby("band").judge_same.agg(["mean", "count"]))
     print("Now fill results/lmsys/manual_check.csv column 'human' (1 = same request, 0 = different), then --score")
 
 
 def score(a):
+    """Per-band wrong share (judge; optionally human) -> estimated error rate per approach:
+       error = (non-identical high-band hits * wrong_high + borderline_accept hits * wrong_accept) / N_test.
+       Hits whose text is identical (after lower/strip) are counted as correct."""
     lab = pd.read_parquet("results/lmsys/judge_labels.parquet")
-    man = pd.read_csv("results/lmsys/manual_check.csv").dropna(subset=["human"])
-    m = man.merge(lab[["qid", "matched_qid", "judge_same"]], on=["qid", "matched_qid"])
-    res = {"manual_n": len(m), "judge_human_agreement": float((m.judge_same == m.human).mean()),
-           "human_wrong_share_of_hits": float(1 - m.human.mean())}
-    for appr, g in lab.groupby("approach"):
-        s = pd.read_csv(BASE / "summary.csv")
-        hr = s[(s.approach == appr) & s.params.str.contains(f'"delta": {a.delta}')].hit_rate.iloc[0]
-        wrong_share = 1 - g.judge_same.mean()
-        res[appr] = {"hit_rate": hr, "judged_pairs": len(g), "judge_wrong_share_of_hits": wrong_share,
-                     "estimated_error_rate": hr * wrong_share}
+    df = pd.read_parquet(blob_io.fetch("processed/lmsys_stream.parquet")).set_index("qid")
+    wrong = (1 - lab.groupby("band").judge_same.mean()).to_dict()
+    res = {"judge_pairs_per_band": lab.band.value_counts().to_dict(), "judge_wrong_share_per_band": wrong}
+    man_path = Path("results/lmsys/manual_check.csv")
+    if man_path.exists():
+        man = pd.read_csv(man_path)
+        man = man[pd.to_numeric(man.human, errors="coerce").notna()]
+        if len(man):
+            m = man.merge(lab[["qid", "matched_qid", "band", "judge_same"]], on=["qid", "matched_qid"])
+            m["human"] = m.human.astype(int)
+            res["manual"] = {"n": int(len(m)), "judge_human_agreement": float((m.judge_same == m.human).mean()),
+                             "human_wrong_share_per_band": (1 - m.groupby("band").human.mean()).to_dict()}
+    for appr in ("threshold", "echocache"):
+        d = pd.read_parquet(BASE / f"decisions_{appr}_d{a.delta}.parquet"); t = d[d.split == "test"]
+        h = t[t.hit & t.matched_qid.notna()]
+        same_text = [df.text[int(q)].strip().lower() == df.text[int(m)].strip().lower()
+                     for q, m in zip(h.qid, h.matched_qid)]
+        h = h[[not x for x in same_text]]
+        counts = h.band.value_counts().to_dict()
+        est = sum(n * wrong.get(b, np.nan) for b, n in counts.items()) / len(t)
+        res[appr] = {"N_test": int(len(t)), "hit_rate": float(t.hit.mean()), "identical_text_hits": int(sum(same_text)),
+                     "non_identical_hits_per_band": counts, "estimated_error_rate_judge": float(est)}
     Path("results/lmsys/judge_summary.json").write_text(json.dumps(res, indent=2, default=float))
     blob_io.upload("results/lmsys/judge_summary.json", "results/lmsys/judge_summary.json")
     print(json.dumps(res, indent=2, default=float))
