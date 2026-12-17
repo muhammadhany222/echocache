@@ -14,10 +14,14 @@ Second window: `ssh mohamed@172.160.255.152` then `htop` (proof it runs on the A
 1. **Azure portal (30 s):** rg-echocache resources, VM CPU chart, Blob folders raw/processed/results.
 2. **Cold question:** "How can I learn Python quickly?" → all MISS, ~6–7 s; point at `htop` (ollama busy on the VM).
 3. **Easy paraphrase:** "What is the fastest way to learn Python?" → B3 + EchoCache HIT in ms, no-cache/exact miss.
-4. **Pair A (the gain):** ask the *cached* question, then the *new* one → B3 MISS (similarity below its τ),
-   EchoCache HIT via `borderline_accept` (verifier confirmed it is the same question).
-5. **Pair B (the safety):** ask the *cached* question, then the look-alike → EchoCache `borderline_reject` → LLM is
-   called, correctly, because the questions differ.
+4. **Pair A (the gain, real QQP duplicate, sim 0.928):**
+   ask "What are the good parts of being introvert?" then "What are the good things about being a Introverts?"
+   → B3 MISS (0.928 < τ = 0.95) · EchoCache HIT via `borderline_accept` (verifier confirmed same question).
+   Backup: "How do I find the best lawn mowers?" → "What are the good ways to find Best Lawn Mower?" (0.932).
+5. **Pair B (the safety, real QQP non-duplicate, sim 0.957):**
+   ask "How hard is it to practice water polo compared to boating?" then
+   "How hard is it to practice water polo compared to canoe polo?"
+   → B3 HIT = **wrong answer** (boating answer for a canoe-polo question) · EchoCache `borderline_reject` → LLM called.
 6. **Running totals:** hit rate, mean latency, time and $ saved per mode.
 7. Switch to slides: Table III, frontier figure, load test.
 

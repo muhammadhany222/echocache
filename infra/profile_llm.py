@@ -53,7 +53,7 @@ def main():
     a = ap.parse_args()
 
     prompts = [("qqp", p) for p in qqp_prompts(a.n_qqp, a.seed)] + \
-              [("lmsys", p) for p in lmsys_prompts(a.n_lmsys, a.seed)]
+              ([("lmsys", p) for p in lmsys_prompts(a.n_lmsys, a.seed)] if a.n_lmsys > 0 else [])
     print(f"Profiling {len(prompts)} prompts on {config.LLM_MODEL} ...")
     ask_llm("warm-up")  # load model into memory; not measured
 

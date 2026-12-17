@@ -45,6 +45,12 @@ from echocache_method.verifier import make_verifier
 
 DELTA = os.getenv("DEMO_DELTA", "0.01")                      # error budget whose calibrated settings are used
 _CHOSEN = Path("results/calibration/qqp_minilm_nli/chosen.json")
+if not _CHOSEN.exists():   # fresh Auto Scaling instance: fetch the calibrated settings from S3
+    try:
+        from common import blob_io
+        blob_io.download("results/calibration/qqp_minilm_nli/chosen.json", _CHOSEN)
+    except Exception as e:
+        print("[api] calibrated settings not found, using defaults:", e)
 if _CHOSEN.exists():
     _c = json.loads(_CHOSEN.read_text())[DELTA]
     TAU = _c["b3"]["tau"]; TAU_LOW, TAU_HIGH, GAMMA = (_c["echocache"][k] for k in ("tau_low", "tau_high", "gamma"))
@@ -172,7 +178,13 @@ def reset():
     return {"ok": True}
 
 
+@app.get("/healthz")
+def healthz():                      # cheap target for the load balancer health check
+    return {"ok": True}
+
+
 @app.get("/health")
 def health():
-    return {"ok": True, "llm": config.LLM_MODEL, "embedder": EMB_MODEL, "delta": DELTA,
+    import socket
+    return {"ok": True, "host": socket.gethostname(), "llm": config.LLM_MODEL, "embedder": EMB_MODEL, "delta": DELTA,
             "b3_tau": TAU, "echocache": {"tau_low": TAU_LOW, "tau_high": TAU_HIGH, "gamma": GAMMA}}

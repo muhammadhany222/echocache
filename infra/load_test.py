@@ -17,7 +17,8 @@ import matplotlib; matplotlib.use("Agg"); import matplotlib.pyplot as plt
 from datasets import load_dataset
 from common import blob_io
 
-API = "http://localhost:8000"
+import os
+API = os.getenv("API_URL", "http://localhost:8000")
 
 
 def qqp_duplicate_pairs(n, seed):

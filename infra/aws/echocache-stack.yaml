@@ -1,0 +1,488 @@
+AWSTemplateFormatVersion: "2010-09-09"
+Description: >
+  EchoCache (CS489 Phase 2) - semantic caching for LLM serving on AWS.
+  VPC with public/private subnets in 2 AZs, NAT gateway, S3 (Block Public Access, versioning),
+  IAM instance profile (no access keys), worker EC2 for experiments, Auto Scaling group behind an ALB for the demo
+  API/UI, CloudWatch logs/dashboard/alarms, and an S3-triggered Lambda that indexes results.
+
+Parameters:
+  GitHubRepo:
+    Type: String
+    Default: https://github.com/muhammadhany222/echocache.git
+  InstanceType:
+    Type: String
+    Default: m7i-flex.large
+    AllowedValues: [m7i-flex.large, c7i-flex.large, t3.small]
+    Description: m7i-flex.large = 2 vCPU / 8 GiB (fits LLM + embedder + verifier; Free-plan eligible)
+  ApiAllowedCidr:
+    Type: String
+    Default: 0.0.0.0/0
+    Description: Who may call the raw API port 8000 on the load balancer (set to your IP/32 for the load test)
+  AsgMaxSize:
+    Type: Number
+    Default: 2
+  LatestUbuntuAmi:
+    Type: AWS::SSM::Parameter::Value<AWS::EC2::Image::Id>
+    Default: /aws/service/canonical/ubuntu/server/22.04/stable/current/amd64/hvm/ebs-gp2/ami-id
+
+Resources:
+  # ------------------------------------------------------------------ Network
+  Vpc:
+    Type: AWS::EC2::VPC
+    Properties:
+      CidrBlock: 10.0.0.0/16
+      EnableDnsHostnames: true
+      EnableDnsSupport: true
+      Tags: [{Key: Name, Value: echocache-vpc}]
+  Igw:
+    Type: AWS::EC2::InternetGateway
+    Properties: {Tags: [{Key: Name, Value: echocache-igw}]}
+  IgwAttach:
+    Type: AWS::EC2::VPCGatewayAttachment
+    Properties: {VpcId: !Ref Vpc, InternetGatewayId: !Ref Igw}
+  PublicSubnetA:
+    Type: AWS::EC2::Subnet
+    Properties:
+      VpcId: !Ref Vpc
+      CidrBlock: 10.0.0.0/24
+      AvailabilityZone: !Select [0, !GetAZs ""]
+      MapPublicIpOnLaunch: false
+      Tags: [{Key: Name, Value: echocache-public-a}]
+  PublicSubnetB:
+    Type: AWS::EC2::Subnet
+    Properties:
+      VpcId: !Ref Vpc
+      CidrBlock: 10.0.2.0/24
+      AvailabilityZone: !Select [1, !GetAZs ""]
+      MapPublicIpOnLaunch: false
+      Tags: [{Key: Name, Value: echocache-public-b}]
+  PrivateSubnetA:
+    Type: AWS::EC2::Subnet
+    Properties:
+      VpcId: !Ref Vpc
+      CidrBlock: 10.0.1.0/24
+      AvailabilityZone: !Select [0, !GetAZs ""]
+      Tags: [{Key: Name, Value: echocache-private-a}]
+  PrivateSubnetB:
+    Type: AWS::EC2::Subnet
+    Properties:
+      VpcId: !Ref Vpc
+      CidrBlock: 10.0.3.0/24
+      AvailabilityZone: !Select [1, !GetAZs ""]
+      Tags: [{Key: Name, Value: echocache-private-b}]
+  NatEip:
+    Type: AWS::EC2::EIP
+    DependsOn: IgwAttach
+    Properties: {Domain: vpc}
+  NatGw:
+    Type: AWS::EC2::NatGateway
+    Properties:
+      AllocationId: !GetAtt NatEip.AllocationId
+      SubnetId: !Ref PublicSubnetA
+      Tags: [{Key: Name, Value: echocache-nat}]
+  PublicRt:
+    Type: AWS::EC2::RouteTable
+    Properties: {VpcId: !Ref Vpc, Tags: [{Key: Name, Value: echocache-public-rt}]}
+  PublicDefault:
+    Type: AWS::EC2::Route
+    DependsOn: IgwAttach
+    Properties: {RouteTableId: !Ref PublicRt, DestinationCidrBlock: 0.0.0.0/0, GatewayId: !Ref Igw}
+  PublicAssocA:
+    Type: AWS::EC2::SubnetRouteTableAssociation
+    Properties: {SubnetId: !Ref PublicSubnetA, RouteTableId: !Ref PublicRt}
+  PublicAssocB:
+    Type: AWS::EC2::SubnetRouteTableAssociation
+    Properties: {SubnetId: !Ref PublicSubnetB, RouteTableId: !Ref PublicRt}
+  PrivateRt:
+    Type: AWS::EC2::RouteTable
+    Properties: {VpcId: !Ref Vpc, Tags: [{Key: Name, Value: echocache-private-rt}]}
+  PrivateDefault:
+    Type: AWS::EC2::Route
+    Properties: {RouteTableId: !Ref PrivateRt, DestinationCidrBlock: 0.0.0.0/0, NatGatewayId: !Ref NatGw}
+  PrivateAssocA:
+    Type: AWS::EC2::SubnetRouteTableAssociation
+    Properties: {SubnetId: !Ref PrivateSubnetA, RouteTableId: !Ref PrivateRt}
+  PrivateAssocB:
+    Type: AWS::EC2::SubnetRouteTableAssociation
+    Properties: {SubnetId: !Ref PrivateSubnetB, RouteTableId: !Ref PrivateRt}
+  S3Endpoint:            # S3 traffic from private subnets stays on the AWS network and skips the NAT gateway
+    Type: AWS::EC2::VPCEndpoint
+    Properties:
+      VpcId: !Ref Vpc
+      ServiceName: !Sub com.amazonaws.${AWS::Region}.s3
+      VpcEndpointType: Gateway
+      RouteTableIds: [!Ref PrivateRt]
+
+  # ------------------------------------------------------------------ Security groups
+  AlbSg:
+    Type: AWS::EC2::SecurityGroup
+    Properties:
+      GroupDescription: ALB - web UI (80) from the internet, API (8000) from ApiAllowedCidr
+      VpcId: !Ref Vpc
+      SecurityGroupIngress:
+        - {IpProtocol: tcp, FromPort: 80, ToPort: 80, CidrIp: 0.0.0.0/0, Description: demo web UI}
+        - {IpProtocol: tcp, FromPort: 8000, ToPort: 8000, CidrIp: !Ref ApiAllowedCidr, Description: API / load test}
+      Tags: [{Key: Name, Value: echocache-alb-sg}]
+  AppSg:
+    Type: AWS::EC2::SecurityGroup
+    Properties:
+      GroupDescription: App instances - only from the ALB; no SSH (Session Manager instead)
+      VpcId: !Ref Vpc
+      SecurityGroupIngress:
+        - {IpProtocol: tcp, FromPort: 8501, ToPort: 8501, SourceSecurityGroupId: !Ref AlbSg, Description: UI from ALB}
+        - {IpProtocol: tcp, FromPort: 8000, ToPort: 8000, SourceSecurityGroupId: !Ref AlbSg, Description: API from ALB}
+      Tags: [{Key: Name, Value: echocache-app-sg}]
+  WorkerSg:
+    Type: AWS::EC2::SecurityGroup
+    Properties:
+      GroupDescription: Worker - no inbound at all (Session Manager); outbound via NAT / S3 endpoint
+      VpcId: !Ref Vpc
+      Tags: [{Key: Name, Value: echocache-worker-sg}]
+
+  # ------------------------------------------------------------------ Storage
+  DataBucket:
+    Type: AWS::S3::Bucket
+    DependsOn: IndexFunctionPermission
+    DeletionPolicy: Retain
+    UpdateReplacePolicy: Retain
+    Properties:
+      BucketName: !Sub echocache-${AWS::AccountId}-${AWS::Region}
+      PublicAccessBlockConfiguration:
+        BlockPublicAcls: true
+        BlockPublicPolicy: true
+        IgnorePublicAcls: true
+        RestrictPublicBuckets: true
+      VersioningConfiguration: {Status: Enabled}
+      BucketEncryption:
+        ServerSideEncryptionConfiguration:
+          - ServerSideEncryptionByDefault: {SSEAlgorithm: AES256}
+      LifecycleConfiguration:
+        Rules:
+          - Id: expire-old-versions
+            Status: Enabled
+            NoncurrentVersionExpiration: {NoncurrentDays: 30}
+      NotificationConfiguration:
+        LambdaConfigurations:
+          - Event: s3:ObjectCreated:*
+            Function: !GetAtt IndexFunction.Arn
+            Filter:
+              S3Key:
+                Rules:
+                  - {Name: prefix, Value: results/}
+                  - {Name: suffix, Value: .csv}
+      Tags: [{Key: Project, Value: echocache}]
+
+  # ------------------------------------------------------------------ IAM (least privilege, no access keys)
+  Ec2Role:
+    Type: AWS::IAM::Role
+    Properties:
+      RoleName: !Sub echocache-ec2-role-${AWS::Region}
+      AssumeRolePolicyDocument:
+        Version: "2012-10-17"
+        Statement: [{Effect: Allow, Principal: {Service: ec2.amazonaws.com}, Action: sts:AssumeRole}]
+      ManagedPolicyArns:
+        - arn:aws:iam::aws:policy/AmazonSSMManagedInstanceCore
+        - arn:aws:iam::aws:policy/CloudWatchAgentServerPolicy
+      Policies:
+        - PolicyName: echocache-s3-and-params
+          PolicyDocument:
+            Version: "2012-10-17"
+            Statement:
+              - Effect: Allow
+                Action: s3:ListBucket
+                Resource: !Sub arn:aws:s3:::echocache-${AWS::AccountId}-${AWS::Region}
+              - Effect: Allow
+                Action: [s3:GetObject, s3:PutObject]
+                Resource: !Sub arn:aws:s3:::echocache-${AWS::AccountId}-${AWS::Region}/*
+              - Effect: Allow
+                Action: ssm:GetParameter
+                Resource: !Sub arn:aws:ssm:${AWS::Region}:${AWS::AccountId}:parameter/echocache/*
+  Ec2Profile:
+    Type: AWS::IAM::InstanceProfile
+    Properties: {Roles: [!Ref Ec2Role]}
+
+  TeamGroup:                 # attach each member's IAM user to this group
+    Type: AWS::IAM::Group
+    Properties:
+      GroupName: echocache-team
+      ManagedPolicyArns: [arn:aws:iam::aws:policy/ReadOnlyAccess]
+      Policies:
+        - PolicyName: echocache-operate
+          PolicyDocument:
+            Version: "2012-10-17"
+            Statement:
+              - Effect: Allow
+                Action: [ssm:StartSession, ssm:TerminateSession, ssm:ResumeSession, ssm:SendCommand]
+                Resource: "*"
+              - Effect: Allow
+                Action: [ec2:StartInstances, ec2:StopInstances]
+                Resource: "*"
+                Condition: {StringEquals: {"aws:ResourceTag/Project": echocache}}
+              - Effect: Allow
+                Action: [s3:GetObject, s3:PutObject]
+                Resource: !Sub arn:aws:s3:::echocache-${AWS::AccountId}-${AWS::Region}/*
+              - Effect: Allow
+                Action: [iam:ChangePassword]
+                Resource: !Sub arn:aws:iam::${AWS::AccountId}:user/${!aws:username}
+
+  # ------------------------------------------------------------------ Logs
+  ApiLogGroup:
+    Type: AWS::Logs::LogGroup
+    Properties: {LogGroupName: /echocache/api, RetentionInDays: 14}
+  WorkerLogGroup:
+    Type: AWS::Logs::LogGroup
+    Properties: {LogGroupName: /echocache/worker, RetentionInDays: 14}
+
+  # ------------------------------------------------------------------ Compute: launch template (shared)
+  LaunchTemplate:
+    Type: AWS::EC2::LaunchTemplate
+    Properties:
+      LaunchTemplateName: echocache-lt
+      LaunchTemplateData:
+        ImageId: !Ref LatestUbuntuAmi
+        InstanceType: !Ref InstanceType
+        IamInstanceProfile: {Arn: !GetAtt Ec2Profile.Arn}
+        SecurityGroupIds: [!Ref AppSg]
+        MetadataOptions: {HttpTokens: required, HttpEndpoint: enabled}
+        BlockDeviceMappings:
+          - DeviceName: /dev/sda1
+            Ebs: {VolumeSize: 30, VolumeType: gp3, Encrypted: true, DeleteOnTermination: true}
+        TagSpecifications:
+          - ResourceType: instance
+            Tags: [{Key: Name, Value: echocache-api}, {Key: Project, Value: echocache}]
+        UserData:
+          Fn::Base64: !Sub |
+            #!/bin/bash
+            # ROLE=api : serves the demo UI (8501) and API (8000) behind the ALB
+            apt-get update -y && apt-get install -y git
+            git clone ${GitHubRepo} /opt/echocache/repo || true
+            bash /opt/echocache/repo/infra/aws/bootstrap.sh api ${DataBucket} ${AWS::Region} ${InstanceType} > /var/log/echocache-bootstrap.log 2>&1
+
+  # ------------------------------------------------------------------ Compute: worker (experiments)
+  Worker:
+    Type: AWS::EC2::Instance
+    Properties:
+      ImageId: !Ref LatestUbuntuAmi
+      InstanceType: !Ref InstanceType
+      SubnetId: !Ref PrivateSubnetA
+      SecurityGroupIds: [!Ref WorkerSg]
+      IamInstanceProfile: !Ref Ec2Profile
+      MetadataOptions: {HttpTokens: required, HttpEndpoint: enabled}
+      BlockDeviceMappings:
+        - DeviceName: /dev/sda1
+          Ebs: {VolumeSize: 40, VolumeType: gp3, Encrypted: true, DeleteOnTermination: true}
+      Tags: [{Key: Name, Value: echocache-worker}, {Key: Project, Value: echocache}]
+      UserData:
+        Fn::Base64: !Sub |
+          #!/bin/bash
+          apt-get update -y && apt-get install -y git
+          git clone ${GitHubRepo} /opt/echocache/repo || true
+          bash /opt/echocache/repo/infra/aws/bootstrap.sh worker ${DataBucket} ${AWS::Region} ${InstanceType} > /var/log/echocache-bootstrap.log 2>&1
+
+  # ------------------------------------------------------------------ Load balancer + Auto Scaling
+  Alb:
+    Type: AWS::ElasticLoadBalancingV2::LoadBalancer
+    Properties:
+      Name: echocache-alb
+      Scheme: internet-facing
+      Subnets: [!Ref PublicSubnetA, !Ref PublicSubnetB]
+      SecurityGroups: [!Ref AlbSg]
+      LoadBalancerAttributes:
+        - {Key: idle_timeout.timeout_seconds, Value: "300"}
+  UiTg:
+    Type: AWS::ElasticLoadBalancingV2::TargetGroup
+    Properties:
+      VpcId: !Ref Vpc
+      Port: 8501
+      Protocol: HTTP
+      TargetType: instance
+      HealthCheckPath: /_stcore/health
+      TargetGroupAttributes:
+        - {Key: stickiness.enabled, Value: "true"}
+        - {Key: stickiness.type, Value: lb_cookie}
+        - {Key: deregistration_delay.timeout_seconds, Value: "30"}
+  ApiTg:
+    Type: AWS::ElasticLoadBalancingV2::TargetGroup
+    Properties:
+      VpcId: !Ref Vpc
+      Port: 8000
+      Protocol: HTTP
+      TargetType: instance
+      HealthCheckPath: /healthz
+      TargetGroupAttributes:
+        - {Key: deregistration_delay.timeout_seconds, Value: "30"}
+  UiListener:
+    Type: AWS::ElasticLoadBalancingV2::Listener
+    Properties:
+      LoadBalancerArn: !Ref Alb
+      Port: 80
+      Protocol: HTTP
+      DefaultActions: [{Type: forward, TargetGroupArn: !Ref UiTg}]
+  ApiListener:
+    Type: AWS::ElasticLoadBalancingV2::Listener
+    Properties:
+      LoadBalancerArn: !Ref Alb
+      Port: 8000
+      Protocol: HTTP
+      DefaultActions: [{Type: forward, TargetGroupArn: !Ref ApiTg}]
+  Asg:
+    Type: AWS::AutoScaling::AutoScalingGroup
+    DependsOn: [PrivateDefault, PrivateAssocA, PrivateAssocB]
+    Properties:
+      AutoScalingGroupName: echocache-asg
+      MinSize: "1"
+      MaxSize: !Ref AsgMaxSize
+      DesiredCapacity: "1"
+      VPCZoneIdentifier: [!Ref PrivateSubnetA, !Ref PrivateSubnetB]
+      LaunchTemplate:
+        LaunchTemplateId: !Ref LaunchTemplate
+        Version: !GetAtt LaunchTemplate.LatestVersionNumber
+      TargetGroupARNs: [!Ref UiTg, !Ref ApiTg]
+      HealthCheckType: ELB
+      HealthCheckGracePeriod: 1500
+      DefaultInstanceWarmup: 900
+      MetricsCollection: [{Granularity: 1Minute}]
+      Tags: [{Key: Project, Value: echocache, PropagateAtLaunch: true}]
+  CpuScaling:
+    Type: AWS::AutoScaling::ScalingPolicy
+    Properties:
+      AutoScalingGroupName: !Ref Asg
+      PolicyType: TargetTrackingScaling
+      TargetTrackingConfiguration:
+        PredefinedMetricSpecification: {PredefinedMetricType: ASGAverageCPUUtilization}
+        TargetValue: 50
+
+  # ------------------------------------------------------------------ Lambda (bonus): index results written to S3
+  IndexFunctionRole:
+    Type: AWS::IAM::Role
+    Properties:
+      AssumeRolePolicyDocument:
+        Version: "2012-10-17"
+        Statement: [{Effect: Allow, Principal: {Service: lambda.amazonaws.com}, Action: sts:AssumeRole}]
+      ManagedPolicyArns: [arn:aws:iam::aws:policy/service-role/AWSLambdaBasicExecutionRole]
+      Policies:
+        - PolicyName: results-index
+          PolicyDocument:
+            Version: "2012-10-17"
+            Statement:
+              - Effect: Allow
+                Action: s3:GetObject
+                Resource: !Sub arn:aws:s3:::echocache-${AWS::AccountId}-${AWS::Region}/results/*
+              - Effect: Allow
+                Action: s3:PutObject
+                Resource: !Sub arn:aws:s3:::echocache-${AWS::AccountId}-${AWS::Region}/results/index.json
+  IndexFunction:
+    Type: AWS::Lambda::Function
+    Properties:
+      FunctionName: echocache-results-indexer
+      Runtime: python3.12
+      Handler: index.handler
+      Timeout: 30
+      Role: !GetAtt IndexFunctionRole.Arn
+      Code:
+        ZipFile: |
+          # Triggered when an experiment writes results/**.csv to S3. Summarises the file (rows, columns, mean hit and
+          # wrong-hit rate per approach) and merges it into results/index.json - a catalogue of all experiment outputs.
+          import csv, io, json, urllib.parse, boto3, datetime
+          s3 = boto3.client("s3")
+          def handler(event, context):
+              for rec in event["Records"]:
+                  b = rec["s3"]["bucket"]["name"]; k = urllib.parse.unquote_plus(rec["s3"]["object"]["key"])
+                  rows = list(csv.DictReader(io.StringIO(s3.get_object(Bucket=b, Key=k)["Body"].read().decode())))
+                  summ = {}
+                  for r in rows:
+                      a = r.get("approach")
+                      if a and r.get("hit_rate"):
+                          s = summ.setdefault(a, {"n": 0, "hit": 0.0, "err": 0.0}); s["n"] += 1
+                          s["hit"] += float(r["hit_rate"]); s["err"] += float(r.get("error_rate") or 0)
+                  entry = {"rows": len(rows), "columns": list(rows[0].keys()) if rows else [],
+                           "updated": datetime.datetime.utcnow().isoformat() + "Z",
+                           "mean_by_approach": {a: {"runs": v["n"], "hit_rate": v["hit"] / v["n"],
+                                                    "error_rate": v["err"] / v["n"]} for a, v in summ.items()}}
+                  try:
+                      idx = json.loads(s3.get_object(Bucket=b, Key="results/index.json")["Body"].read())
+                  except Exception:
+                      idx = {}
+                  idx[k] = entry
+                  s3.put_object(Bucket=b, Key="results/index.json", Body=json.dumps(idx, indent=2).encode())
+                  print(json.dumps({"indexed": k, "rows": len(rows), "approaches": list(summ)}))
+              return {"ok": True}
+  IndexFunctionLogs:
+    Type: AWS::Logs::LogGroup
+    Properties: {LogGroupName: /aws/lambda/echocache-results-indexer, RetentionInDays: 14}
+  IndexFunctionPermission:
+    Type: AWS::Lambda::Permission
+    Properties:
+      FunctionName: !Ref IndexFunction
+      Action: lambda:InvokeFunction
+      Principal: s3.amazonaws.com
+      SourceAccount: !Ref AWS::AccountId
+      SourceArn: !Sub arn:aws:s3:::echocache-${AWS::AccountId}-${AWS::Region}
+
+  # ------------------------------------------------------------------ Monitoring
+  AsgHighCpuAlarm:
+    Type: AWS::CloudWatch::Alarm
+    Properties:
+      AlarmName: echocache-asg-high-cpu
+      AlarmDescription: Demo tier CPU above 80% for 5 minutes
+      Namespace: AWS/EC2
+      MetricName: CPUUtilization
+      Dimensions: [{Name: AutoScalingGroupName, Value: !Ref Asg}]
+      Statistic: Average
+      Period: 60
+      EvaluationPeriods: 5
+      Threshold: 80
+      ComparisonOperator: GreaterThanThreshold
+  Alb5xxAlarm:
+    Type: AWS::CloudWatch::Alarm
+    Properties:
+      AlarmName: echocache-alb-5xx
+      AlarmDescription: Load balancer returned 5xx errors
+      Namespace: AWS/ApplicationELB
+      MetricName: HTTPCode_ELB_5XX_Count
+      Dimensions: [{Name: LoadBalancer, Value: !GetAtt Alb.LoadBalancerFullName}]
+      Statistic: Sum
+      Period: 300
+      EvaluationPeriods: 1
+      Threshold: 5
+      ComparisonOperator: GreaterThanThreshold
+      TreatMissingData: notBreaching
+  WorkerIdleStopAlarm:          # stops the worker automatically when it has been idle for 2 hours
+    Type: AWS::CloudWatch::Alarm
+    Properties:
+      AlarmName: echocache-worker-idle-stop
+      AlarmDescription: Stop the worker EC2 when CPU < 3% for 2 hours (cost control)
+      Namespace: AWS/EC2
+      MetricName: CPUUtilization
+      Dimensions: [{Name: InstanceId, Value: !Ref Worker}]
+      Statistic: Maximum
+      Period: 900
+      EvaluationPeriods: 8
+      Threshold: 3
+      ComparisonOperator: LessThanThreshold
+      AlarmActions: [!Sub "arn:aws:automate:${AWS::Region}:ec2:stop"]
+  Dashboard:
+    Type: AWS::CloudWatch::Dashboard
+    Properties:
+      DashboardName: echocache
+      DashboardBody: !Sub |
+        {"widgets":[
+         {"type":"metric","x":0,"y":0,"width":12,"height":6,"properties":{"title":"Demo tier CPU (ASG average) and worker CPU","region":"${AWS::Region}","stat":"Average","period":60,
+          "metrics":[["AWS/EC2","CPUUtilization","AutoScalingGroupName","${Asg}"],["AWS/EC2","CPUUtilization","InstanceId","${Worker}"]]}},
+         {"type":"metric","x":12,"y":0,"width":12,"height":6,"properties":{"title":"ASG instances in service","region":"${AWS::Region}","stat":"Average","period":60,
+          "metrics":[["AWS/AutoScaling","GroupInServiceInstances","AutoScalingGroupName","${Asg}"],["AWS/AutoScaling","GroupDesiredCapacity","AutoScalingGroupName","${Asg}"]]}},
+         {"type":"metric","x":0,"y":6,"width":12,"height":6,"properties":{"title":"ALB requests","region":"${AWS::Region}","stat":"Sum","period":60,
+          "metrics":[["AWS/ApplicationELB","RequestCount","LoadBalancer","${Alb.LoadBalancerFullName}"]]}},
+         {"type":"metric","x":12,"y":6,"width":12,"height":6,"properties":{"title":"ALB target response time (s)","region":"${AWS::Region}","stat":"p95","period":60,
+          "metrics":[["AWS/ApplicationELB","TargetResponseTime","LoadBalancer","${Alb.LoadBalancerFullName}"]]}},
+         {"type":"log","x":0,"y":12,"width":24,"height":6,"properties":{"title":"Cache decisions (API log)","region":"${AWS::Region}",
+          "query":"SOURCE '/echocache/api' | fields @timestamp, @message | filter @message like /ask/ | sort @timestamp desc | limit 50"}},
+         {"type":"alarm","x":0,"y":18,"width":24,"height":3,"properties":{"title":"Alarms","alarms":["${AsgHighCpuAlarm.Arn}","${Alb5xxAlarm.Arn}","${WorkerIdleStopAlarm.Arn}"]}}
+        ]}
+
+Outputs:
+  BucketName: {Value: !Ref DataBucket}
+  LoadBalancerUrl: {Value: !Sub "http://${Alb.DNSName}"}
+  ApiUrl: {Value: !Sub "http://${Alb.DNSName}:8000"}
+  WorkerInstanceId: {Value: !Ref Worker}
+  DashboardUrl: {Value: !Sub "https://${AWS::Region}.console.aws.amazon.com/cloudwatch/home?region=${AWS::Region}#dashboards:name=echocache"}

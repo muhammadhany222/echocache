@@ -16,3 +16,4 @@ datasets
 huggingface_hub
 tqdm
 httpx
+boto3

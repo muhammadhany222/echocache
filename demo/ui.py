@@ -11,7 +11,7 @@ try:
     st.caption(f"Calibrated for δ={float(h['delta']):.0%}: B3 τ={h['b3_tau']} · EchoCache τ_low={h['echocache']['tau_low']}, τ_high={h['echocache']['tau_high']}, γ={h['echocache']['gamma']}")
 except Exception:
     pass
-st.caption("VM vm-echocache (Standard_D4s_v5, Sweden Central) · LLM qwen2.5:1.5b via Ollama · Embeddings all-MiniLM-L6-v2 · Verifier NLI cross-encoder")
+st.caption(f"Served by EC2 instance {h.get('host','?') if 'h' in dir() else '?'} behind an Application Load Balancer · LLM qwen2.5:1.5b via Ollama · Embeddings all-MiniLM-L6-v2 · Verifier NLI cross-encoder")
 
 modes = {"EchoCache (proposed)": "echocache", "Fixed threshold (B3)": "threshold",
          "Exact match (B2)": "exact", "No cache (B1)": "no_cache"}
