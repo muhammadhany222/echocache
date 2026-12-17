@@ -5,7 +5,7 @@ import os, requests, pandas as pd, streamlit as st
 
 API = os.getenv("DEMO_API", "http://localhost:8000")
 st.set_page_config(page_title="EchoCache demo", layout="wide")
-st.title("EchoCache — semantic caching on Azure")
+st.title("EchoCache — semantic caching on AWS")
 try:
     h = requests.get(f"{API}/health", timeout=5).json()
     st.caption(f"Calibrated for δ={float(h['delta']):.0%}: B3 τ={h['b3_tau']} · EchoCache τ_low={h['echocache']['tau_low']}, τ_high={h['echocache']['tau_high']}, γ={h['echocache']['gamma']}")
