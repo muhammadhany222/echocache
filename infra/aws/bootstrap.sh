@@ -2,6 +2,7 @@
 # EC2 first-boot setup, called from user data:  bootstrap.sh <api|worker> <bucket> <region> <instance-type>
 # Ubuntu 22.04 AMI. No credentials anywhere: S3 / SSM / CloudWatch access comes from the instance profile role.
 set -euxo pipefail
+export HOME=${HOME:-/root}          # user data runs without HOME; the ollama CLI needs it
 ROLE=$1; BUCKET=$2; REGION=$3; ITYPE=$4
 REPO=/opt/echocache/repo; VENV=/opt/echocache/venv; LOG=/var/log/echocache
 mkdir -p $LOG /data/echocache
@@ -44,8 +45,9 @@ chown -R ubuntu:ubuntu /opt/echocache /data/echocache $LOG
 
 # LLM server (Ollama) + model
 curl -fsSL https://ollama.com/install.sh | sh
-for i in $(seq 1 30); do curl -s localhost:11434 >/dev/null && break; sleep 2; done
-ollama pull qwen2.5:1.5b
+systemctl enable --now ollama || true
+for i in $(seq 1 60); do curl -s localhost:11434 >/dev/null && break; sleep 2; done
+for i in 1 2 3; do ollama pull qwen2.5:1.5b && break; sleep 10; done
 
 if [ "$ROLE" = "api" ]; then
   # pre-download embedding + verifier models so the first request is fast

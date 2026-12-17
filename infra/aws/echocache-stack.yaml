@@ -201,29 +201,8 @@ Resources:
     Type: AWS::IAM::InstanceProfile
     Properties: {Roles: [!Ref Ec2Role]}
 
-  TeamGroup:                 # attach each member's IAM user to this group
-    Type: AWS::IAM::Group
-    Properties:
-      GroupName: echocache-team
-      ManagedPolicyArns: [arn:aws:iam::aws:policy/ReadOnlyAccess]
-      Policies:
-        - PolicyName: echocache-operate
-          PolicyDocument:
-            Version: "2012-10-17"
-            Statement:
-              - Effect: Allow
-                Action: [ssm:StartSession, ssm:TerminateSession, ssm:ResumeSession, ssm:SendCommand]
-                Resource: "*"
-              - Effect: Allow
-                Action: [ec2:StartInstances, ec2:StopInstances]
-                Resource: "*"
-                Condition: {StringEquals: {"aws:ResourceTag/Project": echocache}}
-              - Effect: Allow
-                Action: [s3:GetObject, s3:PutObject]
-                Resource: !Sub arn:aws:s3:::echocache-${AWS::AccountId}-${AWS::Region}/*
-              - Effect: Allow
-                Action: [iam:ChangePassword]
-                Resource: !Sub arn:aws:iam::${AWS::AccountId}:user/${!aws:username}
+  # Per-member access: this account is an AWS "project" account whose organization SCP denies iam:CreateGroup /
+  # iam:CreateUser, so members are added with the console's Team feature (one sign-in per member) instead of IAM users.
 
   # ------------------------------------------------------------------ Logs
   ApiLogGroup:
