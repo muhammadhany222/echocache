@@ -6,6 +6,7 @@
 set -uo pipefail
 cd /opt/echocache/repo
 set -a; . /etc/echocache.env; set +a
+export PYTHONUNBUFFERED=1          
 source /opt/echocache/venv/bin/activate
 export HF_TOKEN=$(python -c "import boto3,os;print(boto3.client('ssm',region_name=os.environ['AWS_REGION']).get_parameter(Name='/echocache/hf_token',WithDecryption=True)['Parameter']['Value'])" 2>/dev/null || true)
 L=/var/log/echocache
